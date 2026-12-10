@@ -27,7 +27,7 @@ export const FAQ = [['אם זה כל כך טוב, למה אתם לא שומרי�
 const OPTS = { page: 'info', data: { faq: FAQ, fit: FIT, tiers: TIERS } };
 
 // ---- 00 · site navigation (main-page-logic.js NAV): [anchor, bar label, menu label] ----
-const NAV = [['explainer', 'איך זה עובד', 'איך זה עובד, בפחות מ-2 דקות'], ['vsl', 'סרטון', 'הסרטון המלא'], ['compare', 'למה לא דירה', 'למה לא פשוט לקנות דירה'], ['ai', 'AI', 'מקצועות שה-AI לא מחליף'], ['s01', 'הנכס', 'איך נכס נבנה'], ['numbers', 'המספרים', 'החשבון של בעל העסק'], ['s04', 'הכסף', 'לאן הולך הכסף'], ['s05', 'סיכונים', 'מה יכול להשתבש'], ['inside', 'מבפנים', 'ככה זה נראה מבפנים'], ['s07', 'ציר זמן', 'ציר זמן'], ['s08', 'מי אנחנו', 'מי אנחנו'], ['s10', 'עלויות ותנאים', 'עלויות ותנאים'], ['training-video', 'ההדרכה', 'ההדרכה המלאה'], ['s12', 'שאלות', 'שאלות נפוצות']];
+const NAV = [['explainer', 'איך זה עובד', 'איך זה עובד, בפחות מ-2 דקות'], ['vsl', 'סרטון', 'הסרטון המלא'], ['compare', 'למה לא דירה', 'למה לא פשוט לקנות דירה'], ['ai', 'AI', 'מקצועות שה-AI לא מחליף'], ['s01', 'הנכס', 'איך נכס נבנה'], ['numbers', 'המספרים', 'החשבון של בעל העסק'], ['s04', 'הכסף', 'לאן הולך הכסף'], ['s05', 'סיכונים', 'מה יכול להשתבש'], ['inside', 'מבפנים', 'ככה זה נראה מבפנים'], ['s07', 'ציר זמן', 'ציר זמן'], ['s08', 'מי אנחנו', 'מי אנחנו'], ['s10', 'עלויות ותנאים', 'עלויות ותנאים'], ['training-video', 'ההדרכה', 'ההדרכה המלאה'], ['s12', 'שאלות', 'שאלות נפוצות'], ['contact', 'השארת פרטים', 'השארת פרטים']];
 const ACTIVE_TOP = 140; // a section is "in view" once its top passes this line under the sticky header
 
 // ---- 06 · the business owner's bill (06-numbers-logic.js) ----
@@ -106,7 +106,8 @@ function navVals(st, set) {
   const open = !!st.menuOpen;
   const close = () => set({ menuOpen: false });
   return {
-    navLinks: NAV.map((n) => ({ href: '#' + n[0], label: n[1], current: n[0] === act ? 'location' : 'false', color: n[0] === act ? '#FFFFFF' : '#B8C0DA', line: n[0] === act ? '#4282FA' : 'transparent' })),
+    // the desktop bar has room for 14 links; the form is reached from the hero link and the mobile menu
+    navLinks: NAV.filter((n) => n[0] !== 'contact').map((n) => ({ href: '#' + n[0], label: n[1], current: n[0] === act ? 'location' : 'false', color: n[0] === act ? '#FFFFFF' : '#B8C0DA', line: n[0] === act ? '#4282FA' : 'transparent' })),
     menuLinks: NAV.map((n, i) => ({ href: '#' + n[0], label: n[2], num: String(i + 1).padStart(2, '0'), current: n[0] === act ? 'location' : 'false', color: n[0] === act ? '#FFFFFF' : '#DCE2F2', numColor: n[0] === act ? '#FFFFFF' : '#4282FA', close })),
     menuOpen: open,
     menuClosed: !open,
@@ -180,6 +181,78 @@ function mapVals(st, set) {
   };
 }
 
+// ---- "השארת פרטים" (#contact): first name, last name, Israeli mobile, email, consent → backend "organic" ----
+// Source of these leads: the organic site (not the ad funnel). The backend forwards them to their own Zap.
+const C_ERR = { First: 'צריך שם פרטי, לפחות 2 אותיות', Last: 'צריך שם משפחה, לפחות 2 אותיות', Phone: 'מספר נייד ישראלי, 10 ספרות (05X)', Email: 'כתובת אימייל לא תקינה' };
+const C_FIELDS = { First: 'c-first', Last: 'c-last', Phone: 'c-phone', Email: 'c-email' };
+const cField = (k) => { const el = hasDom && document.getElementById(C_FIELDS[k]); return el ? String(el.value || '').trim() : ''; };
+/** A name: at least 2 letters, only letters, spaces, hyphens and apostrophes / geresh. */
+export const validName = (x) => (x.match(/\p{L}/gu) || []).length >= 2 && /^[\p{L}][\p{L}\s'׳"״.\-]*$/u.test(x);
+/** An email with one @, a dot after it and a domain ending of 2+ letters. */
+export const validEmail = (x) => /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[A-Za-z]{2,}$/.test(x);
+function cValidate() {
+  const e = {};
+  if (!validName(cField('First'))) e.First = C_ERR.First;
+  if (!validName(cField('Last'))) e.Last = C_ERR.Last;
+  if (!LE.normPhone(cField('Phone'))) e.Phone = C_ERR.Phone;
+  if (!validEmail(cField('Email'))) e.Email = C_ERR.Email;
+  return e;
+}
+function contactVals(st, set) {
+  const er = st.cErrors || {};
+  const v = {};
+  Object.keys(C_FIELDS).forEach((k) => {
+    v['cErr' + k] = !!er[k];
+    v['cErr' + k + 'Text'] = er[k] || '';
+    v['c' + k + 'Border'] = er[k] ? '#F87171' : '#2E3A63';
+    // read the live state: autofill can fill several fields within one frame, before the next render
+    v['cClear' + k] = () => { const cur = island.state.cErrors || {}; if (cur[k]) { const n = Object.assign({}, cur); delete n[k]; set({ cErrors: n }); } };
+  });
+  return Object.assign(v, {
+    cSent: !!st.cSent,
+    cDoneTitle: 'תודה' + (st.cFirst ? ', ' + st.cFirst : '') + '.',
+    cConsent: !!st.cConsent,
+    cToggleConsent: () => set({ cConsent: !island.state.cConsent, cErrConsent: false }),
+    cErrConsent: !!st.cErrConsent,
+    cFailed: !!st.cFailed,
+    cSubmitting: !!st.cSubmitting,
+    cBusy: String(!!st.cSubmitting),
+    cOp: st.cSubmitting ? '0.85' : '1',
+    cLabel: st.cSubmitting ? 'שולח…' : 'שליחה',
+    cSubmit: (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      const cur = island.state;
+      if (cur.cSubmitting || cur.cSent) return;
+      const errors = cValidate();
+      const noConsent = !cur.cConsent;
+      if (Object.keys(errors).length || noConsent) {
+        LE.ev('form_error', { page: 'info', form: 'contact', fields: Object.keys(errors).concat(noConsent ? ['consent'] : []).join(',') });
+        set({ cErrors: errors, cErrConsent: noConsent, cFailed: false });
+        const first = Object.keys(C_FIELDS).find((k) => errors[k]);
+        if (first) { const el = document.getElementById(C_FIELDS[first]); if (el) el.focus(); }
+        return;
+      }
+      const firstName = cField('First'), lastName = cField('Last');
+      const leadId = LE.uuid();
+      const eventId = LE.eventId();
+      const u = LE.utm();
+      const body = {
+        source: 'organic-site', lead_id: leadId, ref_lead_id: LE.leadId(), first_name: firstName, last_name: lastName, name: firstName + ' ' + lastName,
+        phone: LE.normPhone(cField('Phone')), email: cField('Email'), consent: true,
+        utm_source: u.utm_source || '', utm_medium: u.utm_medium || '', utm_campaign: u.utm_campaign || '', utm_content: u.utm_content || '', utm_term: u.utm_term || '', fbclid: u.fbclid || '',
+        fbp: LE.fbp(), fbc: LE.fbc(), eventId, page: location.href, userAgent: navigator.userAgent,
+      };
+      set({ cSubmitting: true, cErrors: {}, cErrConsent: false, cFailed: false });
+      LE.track('Lead', { content_name: 'organic-site' }, eventId);
+      LE.ev('organic_lead', { page: 'info' });
+      const done = () => set({ cSubmitting: false, cSent: true, cFirst: firstName });
+      LE.api('organic', body)
+        .then((r) => { if (r && r.ok === false && r.error) set({ cSubmitting: false, cFailed: true }); else done(); })
+        .catch(() => { LE.beacon('organic', body); done(); }); // network trouble: the beacon still delivers it
+    },
+  });
+}
+
 /** 13 · the terms: an accordion on mobile (one open at a time, "הון הקמה" open first); a table on desktop (CSS). */
 function termVals(st, set) {
   const o = st.openTerm == null ? 0 : st.openTerm;
@@ -189,8 +262,8 @@ function termVals(st, set) {
 }
 
 export const island = {
-  state: Object.assign(sectionsState(), { playing: false, vsl: false, menuOpen: false, navActive: '', side: 'apt', numT: 1, numJ: 0, mapCur: MAP_START, mapView: 'leads', mapAuto: true, zoom: false, openTerm: 0 }),
-  vals: (st, set, isl) => Object.assign(sectionsVals(st, set, isl, OPTS), navVals(st, set), compareVals(st, set), numbersVals(st, set), mapVals(st, set), termVals(st, set), {
+  state: Object.assign(sectionsState(), { playing: false, vsl: false, menuOpen: false, navActive: '', side: 'apt', numT: 1, numJ: 0, mapCur: MAP_START, mapView: 'leads', mapAuto: true, zoom: false, openTerm: 0, cErrors: {}, cConsent: false, cSubmitting: false, cSent: false }),
+  vals: (st, set, isl) => Object.assign(sectionsVals(st, set, isl, OPTS), navVals(st, set), compareVals(st, set), numbersVals(st, set), mapVals(st, set), termVals(st, set), contactVals(st, set), {
     applyHref: applyHref(),
     wa: LE.whatsappUrl(),
     playing: !!st.playing,

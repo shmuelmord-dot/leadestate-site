@@ -12,7 +12,7 @@ export const t = (v) => (v == null ? '' : String(v).replace(/[&<>]/g, (c) => ({ 
 /** Attribute from a single value: false/null drop it, true writes it bare, anything else is quoted. */
 export const a = (name, v) => (v === false || v == null ? '' : v === true ? ' ' + name : ' ' + name + '="' + String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '"');
 
-const TYPES = ['click', 'input', 'pointerdown', 'pointerup', 'pointerleave', 'pointercancel', 'touchend', 'contextmenu', 'keydown'];
+const TYPES = ['click', 'input', 'submit', 'pointerdown', 'pointerup', 'pointerleave', 'pointercancel', 'touchend', 'contextmenu', 'keydown'];
 const NON_BUBBLING = { pointerleave: true };
 
 /** Render once to a string (used by the build step and for the first paint). */
