@@ -1,10 +1,12 @@
 // Route "/info" · the full LeadEstate site for existing leads (handoff-fullsite 2026-12-09, copy.md). The team sends it
-// as a personal link, /info?lid=…. 16 parts: opening (header + menu, hero, explainer, full video), 01 the first question,
-// 02 two iPhones (#compare), 03 AI (#ai), 04 how an asset is built, 05 exclusive leads, 06 the numbers (#numbers),
-// 07 where the money goes, 08 crash test (the signed asset file), 09 the US map (#inside), 10 timeline, 11 who we are,
-// 12 check us, 13 who puts what + terms (accordion on mobile), 14 before you continue, 15 FAQ (14) + closing + footer.
+// as a personal link, /info?lid=…. Order (Shmuel, 2026-12-13): header (chapters + contents), hero (headline only),
+// "ככה זה עובד" (explainer), 01 the first question, 02 the US map (#inside), 03 the full video (#vsl), 04 two iPhones
+// (#compare), 05 AI (#ai), 06 how an asset is built, 07 exclusive leads, 08 the numbers (#numbers), 09 where the money
+// goes, 10 crash test (the signed asset file), 11 timeline, 12 who we are, 13 check us, 14 who puts what + terms,
+// 15 the long training, 16 before you continue, 17 FAQ, then the form, the closing and the footer. A floating
+// "לקביעת שיחה" button replaces the hero's booking buttons.
 // Events (INTEGRATIONS §2–4): stage info_viewed (once per lead per day, never moves last_stage), view_info,
-// ViewContent info-hub, info_nav_<anchor>, info_menu_open, cta_apply, whatsapp_click, plus ix_* engagement events.
+// ViewContent info-hub, info_nav_<anchor>, info_menu_open, cta_apply (where: fab / menu / …), whatsapp_click, ix_*.
 import { mount } from '../js/island.js';
 import * as LE from '../js/le.js';
 import { view } from './views/info.view.js';
@@ -26,8 +28,13 @@ export const FAQ = [['אם זה כל כך טוב, למה אתם לא שומרי�
 
 const OPTS = { page: 'info', data: { faq: FAQ, fit: FIT, tiers: TIERS } };
 
-// ---- 00 · site navigation (main-page-logic.js NAV): [anchor, bar label, menu label] ----
-const NAV = [['explainer', 'איך זה עובד', 'איך זה עובד, בפחות מ-2 דקות'], ['vsl', 'סרטון', 'הסרטון המלא'], ['compare', 'למה לא דירה', 'למה לא פשוט לקנות דירה'], ['ai', 'AI', 'מקצועות שה-AI לא מחליף'], ['s01', 'הנכס', 'איך נכס נבנה'], ['numbers', 'המספרים', 'החשבון של בעל העסק'], ['s04', 'הכסף', 'לאן הולך הכסף'], ['s05', 'סיכונים', 'מה יכול להשתבש'], ['inside', 'מבפנים', 'ככה זה נראה מבפנים'], ['s07', 'ציר זמן', 'ציר זמן'], ['s08', 'מי אנחנו', 'מי אנחנו'], ['s10', 'עלויות ותנאים', 'עלויות ותנאים'], ['training-video', 'ההדרכה', 'ההדרכה המלאה'], ['s12', 'שאלות', 'שאלות נפוצות'], ['contact', 'השארת פרטים', 'השארת פרטים']];
+// ---- 00 · the chapters, in page order (Shmuel's order of 2026-12-13): [anchor, number, title as in the section label].
+// They drive the header (rail on wide screens, the current chapter on phones), the reading-progress line under it and
+// the table of contents. The opener ("ככה זה עובד") and the form ("השארת פרטים") frame them without a number.
+const CHAPTERS = [['s03', '01', 'השאלה הראשונה'], ['inside', '02', 'ככה זה נראה מבפנים'], ['vsl', '03', 'הסרטון המלא'], ['compare', '04', 'נכס, בלי כאב הראש'], ['ai', '05', 'ומה היופי האמיתי?'], ['s01', '06', 'איך נכס נבנה באמת'], ['s02', '07', 'לידים בלעדיים'], ['numbers', '08', 'המספרים'], ['s04', '09', 'לאן הולך הכסף'], ['s05', '10', 'מבחן ריסוק'], ['s07', '11', 'ציר זמן'], ['s08', '12', 'מי אנחנו'], ['s09', '13', 'תבדוק אותנו'], ['s10', '14', 'מי שם כמה'], ['training-video', '15', 'ההדרכה המלאה'], ['s11', '16', 'לפני שממשיכים'], ['s12', '17', 'שאלות נפוצות']];
+const OPENER = ['explainer', 'ככה זה עובד'];
+const CLOSER = ['contact', 'השארת פרטים'];
+const NAV_IDS = [OPENER[0]].concat(CHAPTERS.map((c) => c[0]), [CLOSER[0]]);
 const ACTIVE_TOP = 140; // a section is "in view" once its top passes this line under the sticky header
 
 // ---- 06 · the business owner's bill (06-numbers-logic.js) ----
@@ -101,19 +108,34 @@ function vslHtml() {
   return '<iframe id="vsl-player" data-keep src="https://player.vimeo.com/video/' + encodeURIComponent(id) + '?' + q + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="הסרטון המלא" style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000000"></iframe>';
 }
 
+/** 00 · the header: where the reader is (chapter rail / current chapter), and the table of contents. */
 function navVals(st, set) {
   const act = st.navActive;
   const open = !!st.menuOpen;
   const close = () => set({ menuOpen: false });
+  const pos = NAV_IDS.indexOf(act); // -1 at the top of the page: nothing read yet
+  const stage = (id) => { const i = NAV_IDS.indexOf(id); return i < pos ? 'is-done' : i === pos ? 'is-on' : 'is-next'; };
+  const ch = CHAPTERS.find((c) => c[0] === act);
+  const n = CHAPTERS.length;
+  const where = ch ? ['פרק ' + ch[1] + ' / ' + n, ch[2]] : act === OPENER[0] ? ['פתיחה', OPENER[1]] : act === CLOSER[0] ? ['לסיום', CLOSER[1]] : [n + ' פרקים', 'תוכן העניינים'];
+  const row = (id, label, num, icon) => ({ href: '#' + id, label, num, icon, aria: num ? num + ' · ' + label : label, cls: stage(id), here: id === act, current: id === act ? 'location' : false, close });
   return {
-    // the desktop bar has room for 14 links; the form is reached from the hero link and the mobile menu
-    navLinks: NAV.filter((n) => n[0] !== 'contact').map((n) => ({ href: '#' + n[0], label: n[1], current: n[0] === act ? 'location' : 'false', color: n[0] === act ? '#FFFFFF' : '#B8C0DA', line: n[0] === act ? '#4282FA' : 'transparent' })),
-    menuLinks: NAV.map((n, i) => ({ href: '#' + n[0], label: n[2], num: String(i + 1).padStart(2, '0'), current: n[0] === act ? 'location' : 'false', color: n[0] === act ? '#FFFFFF' : '#DCE2F2', numColor: n[0] === act ? '#FFFFFF' : '#4282FA', close })),
+    rail: CHAPTERS.map((c) => ({ href: '#' + c[0], num: c[1], label: c[2], aria: c[1] + ' · ' + c[2], cls: stage(c[0]), on: c[0] === act, current: c[0] === act ? 'location' : false })),
+    chapKicker: where[0],
+    chapTitle: where[1],
+    chapKey: 'nvt-' + (act || 'top'), // a new key per chapter, so the title animates in
+    progSegs: CHAPTERS.map((c) => c[0]),
+    toc: [row(OPENER[0], OPENER[1], '', 'play')].concat(CHAPTERS.map((c) => row(c[0], c[2], c[1], '')), [row(CLOSER[0], CLOSER[1], '', 'mail')]),
+    tocCount: n + ' פרקים',
     menuOpen: open,
-    menuClosed: !open,
     menuExpanded: String(open),
-    menuLabel: open ? 'סגירה' : 'תפריט',
+    menuLabel: open ? 'סגירה' : 'תוכן העניינים',
+    menuAria: open ? 'סגירת תוכן העניינים' : ch ? 'תוכן העניינים. עכשיו: פרק ' + ch[1] + ', ' + ch[2] : 'תוכן העניינים',
     toggleMenu: () => { if (!open) LE.ev('info_menu_open', { page: 'info' }); set({ menuOpen: !open }); },
+    // the floating "לקביעת שיחה" button steps aside for the form, the closing section and the footer, the menu and the zoom
+    fabCls: st.fabHide || open || st.zoom ? 'is-off' : '',
+    fabHidden: st.fabHide || open || st.zoom ? 'true' : false,
+    fabTab: st.fabHide || open || st.zoom ? '-1' : false,
   };
 }
 
@@ -154,8 +176,9 @@ function mapVals(st, set) {
   const view = st.mapView === 'rent' ? 'rent' : 'leads';
   const x = SITES[cur];
   const imgs = [];
-  SITES.forEach((s, i) => imgs.push({ src: dash('leads', i), op: view === 'leads' && i === cur ? '1' : '0', alt: 'דשבורד הלידים: ' + s[0] + ', ' + s[1] + ' (המחשה)' }));
-  SITES.forEach((s, i) => imgs.push({ src: dash('rent', i), op: view === 'rent' && i === cur ? '1' : '0', alt: 'חיובי השוכר: ' + s[0] + ', ' + s[1] + ' (המחשה)' }));
+  // real dashboards (identifying details blurred on purpose), so no "illustration" wording
+  SITES.forEach((s, i) => imgs.push({ src: dash('leads', i), op: view === 'leads' && i === cur ? '1' : '0', alt: 'דשבורד הלידים: ' + s[0] + ', ' + s[1] }));
+  SITES.forEach((s, i) => imgs.push({ src: dash('rent', i), op: view === 'rent' && i === cur ? '1' : '0', alt: 'חיובי השוכר: ' + s[0] + ', ' + s[1] }));
   return {
     imgs, title: x[0] + ' · ' + x[1], rent: money(x[2]), leads: String(x[4]), since: x[3],
     viewName: view === 'leads' ? 'דשבורד הלידים' : 'חיובי השוכר',
@@ -165,7 +188,7 @@ function mapVals(st, set) {
     showLeads: () => set({ mapView: 'leads', mapAuto: false }),
     showRent: () => { ix('ix_map_rent'); set({ mapView: 'rent', mapAuto: false }); },
     zoom: !!st.zoom, zoomSrc: dash(view, cur),
-    zoomAlt: (view === 'leads' ? 'דשבורד הלידים: ' : 'חיובי השוכר: ') + x[0] + ', ' + x[1] + ' (המחשה)',
+    zoomAlt: (view === 'leads' ? 'דשבורד הלידים: ' : 'חיובי השוכר: ') + x[0] + ', ' + x[1],
     openZoom: () => { ix('ix_map_zoom'); set({ zoom: true, mapAuto: false }); },
     closeZoom: () => set({ zoom: false }),
     pins: SITES.map((s, i) => {
@@ -262,7 +285,7 @@ function termVals(st, set) {
 }
 
 export const island = {
-  state: Object.assign(sectionsState(), { playing: false, vsl: false, menuOpen: false, navActive: '', side: 'apt', numT: 1, numJ: 0, mapCur: MAP_START, mapView: 'leads', mapAuto: true, zoom: false, openTerm: 0, cErrors: {}, cConsent: false, cSubmitting: false, cSent: false }),
+  state: Object.assign(sectionsState(), { playing: false, vsl: false, menuOpen: false, navActive: '', fabHide: false, side: 'apt', numT: 1, numJ: 0, mapCur: MAP_START, mapView: 'leads', mapAuto: true, zoom: false, openTerm: 0, cErrors: {}, cConsent: false, cSubmitting: false, cSent: false }),
   vals: (st, set, isl) => Object.assign(sectionsVals(st, set, isl, OPTS), navVals(st, set), compareVals(st, set), numbersVals(st, set), mapVals(st, set), termVals(st, set), contactVals(st, set), {
     applyHref: applyHref(),
     wa: LE.whatsappUrl(),
@@ -279,21 +302,42 @@ export const island = {
   didMount: (set, isl) => {
     sectionsDidMount(set, isl);
     wireProcessVideo();
-    // The link of the section in view (desktop bar and mobile menu), over every anchor in NAV.
+    // The chapter in view (header and contents), and how far into each chapter the reader is (the progress line under
+    // the header: one segment per chapter, filled straight in the DOM, since that strip is data-keep).
+    const secs = NAV_IDS.map((id) => document.getElementById(id));
+    const segs = Array.prototype.slice.call(document.querySelectorAll('.nv-prog b'));
     let raf = 0;
     const spy = () => {
       raf = 0;
       let cur = '';
-      NAV.forEach((n) => { const el = document.getElementById(n[0]); if (el && el.getBoundingClientRect().top <= ACTIVE_TOP) cur = n[0]; });
+      const tops = secs.map((el) => (el ? el.getBoundingClientRect().top : Infinity));
+      NAV_IDS.forEach((id, i) => { if (tops[i] <= ACTIVE_TOP) cur = id; });
+      // chapter i runs from its top to the next anchor's top (the last one to the form)
+      segs.forEach((b, i) => {
+        const top = tops[i + 1], end = tops[i + 2];
+        const p = top === Infinity ? 0 : Math.max(0, Math.min(1, (ACTIVE_TOP - top) / Math.max(1, end - top)));
+        b.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+      });
       if (cur !== isl.state.navActive) set({ navActive: cur });
     };
     window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(spy); }, { passive: true });
+    window.addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(spy); });
     spy();
-    // Escape closes the zoomed screenshot, then the menu.
+    // The floating booking button hides while the form, the closing section or the footer is on screen.
+    if ('IntersectionObserver' in window) {
+      const near = new Set();
+      const io = new IntersectionObserver((es) => {
+        es.forEach((en) => (en.isIntersecting ? near.add(en.target) : near.delete(en.target)));
+        const hide = near.size > 0;
+        if (hide !== isl.state.fabHide) set({ fabHide: hide });
+      });
+      [document.getElementById(CLOSER[0]), document.getElementById('cta'), document.querySelector('.site-foot')].forEach((el) => { if (el) io.observe(el); });
+    }
+    // Escape closes the zoomed screenshot, then the contents.
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       if (isl.state.zoom) { set({ zoom: false }); return; }
-      if (isl.state.menuOpen) { set({ menuOpen: false }); const b = document.querySelector('.site-menu-btn'); if (b) b.focus(); }
+      if (isl.state.menuOpen) { set({ menuOpen: false }); const b = document.querySelector('.nv-btn'); if (b) b.focus(); }
     });
     // 09 · the map moves to the next site every 4.5s until the visitor picks one (only while it is on screen).
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
