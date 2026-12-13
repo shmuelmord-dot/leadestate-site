@@ -148,6 +148,7 @@ function compareVals(st, set) {
     cmpLbg: !apt ? B1 : 'transparent', cmpLc: !apt ? '#FFFFFF' : '#B8C0DA',
     showApt: () => set({ side: 'apt' }),
     showLe: () => { ix('ix_compare_le'); set({ side: 'le' }); },
+    cmpIn: st.cmpIn || false,
   };
 }
 
@@ -285,7 +286,7 @@ function termVals(st, set) {
 }
 
 export const island = {
-  state: Object.assign(sectionsState(), { playing: false, vsl: false, menuOpen: false, navActive: '', fabHide: false, side: 'apt', numT: 1, numJ: 0, mapCur: MAP_START, mapView: 'leads', mapAuto: true, zoom: false, openTerm: 0, cErrors: {}, cConsent: false, cSubmitting: false, cSent: false }),
+  state: Object.assign(sectionsState(), { playing: false, vsl: false, menuOpen: false, navActive: '', fabHide: false, side: 'apt', cmpIn: false, numT: 1, numJ: 0, mapCur: MAP_START, mapView: 'leads', mapAuto: true, zoom: false, openTerm: 0, cErrors: {}, cConsent: false, cSubmitting: false, cSent: false }),
   vals: (st, set, isl) => Object.assign(sectionsVals(st, set, isl, OPTS), navVals(st, set), compareVals(st, set), numbersVals(st, set), mapVals(st, set), termVals(st, set), contactVals(st, set), {
     applyHref: applyHref(),
     wa: LE.whatsappUrl(),
@@ -347,6 +348,13 @@ export const island = {
     const stop = () => { clearInterval(timer); timer = 0; };
     if (sec && 'IntersectionObserver' in window) new IntersectionObserver((es) => es.forEach((en) => (en.isIntersecting ? start() : stop())), { threshold: 0.2 }).observe(sec);
     else start();
+    // 04 · the comparison rows come in one after the other the first time the table scrolls into view.
+    const tbl = document.querySelector('.c2-tbl');
+    if (tbl && !reduce && 'IntersectionObserver' in window && tbl.getBoundingClientRect().top > window.innerHeight) {
+      set({ cmpIn: 'wait' });
+      const tio = new IntersectionObserver((es) => { if (es.some((en) => en.isIntersecting)) { tio.disconnect(); set({ cmpIn: 'go' }); } }, { threshold: 0.2 });
+      tio.observe(tbl);
+    }
   },
   didRender: () => {
     trackExplainer({ page: 'info' });
