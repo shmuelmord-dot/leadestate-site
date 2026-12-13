@@ -66,7 +66,7 @@ async function submit(st, set, opts) {
 }
 
 /** Display values for the form + explainer. opts: {contentName, page}. */
-export function signupVals(st, set, opts) {
+export function signupVals(st, set, opts, isl) {
   const er = st.errors || {};
   const clear = (k) => () => { if (er[k]) { const n = Object.assign({}, er); delete n[k]; set({ errors: n }); } };
   const capOpts = CAPITAL.map((label, i) => ({
@@ -109,7 +109,7 @@ export function signupVals(st, set, opts) {
     clearName: clear('name'), clearPhone: clear('phone'), clearEmail: clear('email'),
     playing: !!st.playing,
     notPlaying: !st.playing,
-    playExplainer: () => { LE.ev('explainer_play', { page: opts.page }); set({ playing: true }); },
+    playExplainer: () => { LE.ev('explainer_play', { page: opts.page }); set({ playing: true }); playExplainerNow(isl); },
     explainerHtml: explainerHtml(),
   };
 }
@@ -129,7 +129,7 @@ export function trackExplainer(opts) {
   if (p && !p.__tracked) {
     p.__tracked = true;
     if (p.tagName === 'IFRAME') LE.trackVimeo(p, 'explainer');
-    else trackVideoTag(p, opts.page);
+    else LE.trackVideoEl(p, 'explainer');
   }
 }
 
@@ -150,14 +150,12 @@ export function signupDidRender(island, opts) {
   });
 }
 
-function trackVideoTag(v, page) {
-  const marks = [25, 50, 75, 100];
-  const seen = {};
-  v.addEventListener('timeupdate', () => {
-    if (!v.duration) return;
-    const pct = (v.currentTime / v.duration) * 100;
-    marks.forEach((m) => { if (pct >= m - 1 && !seen[m]) { seen[m] = 1; LE.ev('explainer_' + m, { page }); } });
-  });
+/** The self-hosted explainer starts inside the tap itself: iPhone plays sound only from the tap, not from autoplay. */
+export function playExplainerNow(isl) {
+  if (LE.C.EXPLAINER_VIMEO_ID || !isl || !isl.render) return;
+  isl.render();
+  const v = document.getElementById('explainer-player');
+  if (v && v.play) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
 }
 
 /** WhatsApp clicks anywhere in the island: event + pixel Contact with the right content_name. */

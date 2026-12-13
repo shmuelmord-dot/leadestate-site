@@ -8,7 +8,7 @@ const OPTS = { contentName: 'vsl-signup', page: 'landing' };
 
 export const island = {
   state: signupState(),
-  vals: (st, set) => signupVals(st, set, OPTS),
+  vals: (st, set, isl) => signupVals(st, set, OPTS, isl),
   view,
   didRender: (set, isl) => signupDidRender(isl, OPTS),
 };

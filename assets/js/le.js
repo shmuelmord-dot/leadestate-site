@@ -127,8 +127,7 @@ export function normPhone(raw) {
 // ---- Vimeo progress: each milestone once per browser ----
 // The training video ('vsl') sends video_play / video_<n> (the names /dash has always read) and the lead stages
 // video_50 / video_100. Any other video sends <label>_play / <label>_<n> (e.g. explainer_25) and no stages.
-export function trackVimeo(iframe, label, onPercent) {
-  if (!iframe) return;
+function videoProgress(label, onPercent) {
   const marks = [10, 25, 50, 75, 90, 100];
   const seen = get('vid_' + label) || {};
   const isVsl = label === 'vsl' || label === 'vsl-info'; // the training video, on /training or on /info
@@ -141,23 +140,39 @@ export function trackVimeo(iframe, label, onPercent) {
     if (isVsl && k === 50) stage('video_50', { video_max_percent: 50 });
     if (isVsl && k === 100) stage('video_100', { video_max_percent: 100 });
   }
-  function start() {
-    const p = new window.Vimeo.Player(iframe);
-    p.on('play', () => hit('play'));
-    p.on('timeupdate', (d) => {
-      const pct = d.percent * 100;
+  return {
+    play: () => hit('play'),
+    at: (pct) => {
       const max = Math.max(get('vid_max_' + label) || 0, Math.round(pct));
       set('vid_max_' + label, max);
       marks.forEach((m) => { if (pct >= m - 0.5) hit(m); });
       if (onPercent) onPercent(pct);
-    });
-    p.on('ended', () => { set('vid_max_' + label, 100); hit(100); });
+    },
+    end: () => { set('vid_max_' + label, 100); hit(100); },
+  };
+}
+export function trackVimeo(iframe, label, onPercent) {
+  if (!iframe) return;
+  const t = videoProgress(label, onPercent);
+  function start() {
+    const p = new window.Vimeo.Player(iframe);
+    p.on('play', t.play);
+    p.on('timeupdate', (d) => t.at(d.percent * 100));
+    p.on('ended', t.end);
   }
   if (window.Vimeo && window.Vimeo.Player) return start();
   const s = document.createElement('script');
   s.src = 'https://player.vimeo.com/api/player.js';
   s.onload = start;
   document.head.appendChild(s);
+}
+/** The same milestones for a self-hosted <video> (the explainer when it is not on Vimeo). */
+export function trackVideoEl(v, label, onPercent) {
+  if (!v) return;
+  const t = videoProgress(label, onPercent);
+  v.addEventListener('play', t.play);
+  v.addEventListener('timeupdate', () => { if (v.duration) t.at((v.currentTime / v.duration) * 100); });
+  v.addEventListener('ended', t.end);
 }
 /** The furthest point watched in the training video, 0–100. */
 export const videoMax = (label) => get('vid_max_' + (label || 'vsl')) || 0;

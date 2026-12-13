@@ -17,8 +17,9 @@ window.LE_CONFIG = {
   VIMEO_ID: '1249332799',
   VIMEO_HASH: '',
 
-  // The explainer (9:16, 1:55) on / and /info: vimeo.com/1251443746. Empty = the self-hosted file in assets/video/.
-  EXPLAINER_VIMEO_ID: '1251443746',
+  // The explainer (9:16) on / and /info. Empty = the self-hosted file assets/video/le-explainer-720.mp4 (1:47, ends on
+  // "משאירים לטוני"). vimeo.com/1251443746 is the older 1:55 cut that still ends with "לחצו למטה, להדרכה המלאה".
+  EXPLAINER_VIMEO_ID: '',
 
   // No video on /thanks.
   THANKS_VIMEO_ID: '',

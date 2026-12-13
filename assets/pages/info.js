@@ -10,7 +10,7 @@
 import { mount } from '../js/island.js';
 import * as LE from '../js/le.js';
 import { view } from './views/info.view.js';
-import { wireWhatsApp, explainerHtml, trackExplainer } from './signup.js';
+import { wireWhatsApp, explainerHtml, trackExplainer, playExplainerNow } from './signup.js';
 import { sectionsState, sectionsVals, sectionsDidMount, wireApplyCta, applyHref } from './sections.js';
 
 const hasDom = typeof window !== 'undefined';
@@ -292,7 +292,7 @@ export const island = {
     wa: LE.whatsappUrl(),
     playing: !!st.playing,
     notPlaying: !st.playing,
-    playExplainer: () => { LE.ev('explainer_play', { page: 'info' }); set({ playing: true }); },
+    playExplainer: () => { LE.ev('explainer_play', { page: 'info' }); set({ playing: true }); playExplainerNow(isl); },
     explainerHtml: st.playing ? explainerHtml() : '',
     vslPoster: !st.vsl,
     vslPlaying: !!st.vsl,
