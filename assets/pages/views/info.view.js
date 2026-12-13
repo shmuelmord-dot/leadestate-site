@@ -20,7 +20,7 @@ export function view(v, h, t, a) {
 <section id="inside" class="sec">
 <div class="lbl">02 · ככה זה נראה מבפנים</div>
 <h2 class="h2">כל ליד וכל דולר, מול העיניים שלך.</h2>
-<p class="sub">עשרים נכסים לדוגמה, בעשרים שווקים שונים בארה״ב. בחר עיר על המפה ותראה מה קורה בפנים: הלידים שנכנסים, השוכר שמשלם ומאז מתי.</p>
+<p class="sub">עשרים נכסים, בעשרים שווקים שונים בארה״ב. בחר עיר על המפה ותראה מה קורה בפנים: הלידים שנכנסים, השוכר שמשלם ומאז מתי.</p>
 <div class="a2-wrap">
 <div style="display: flex; flex-direction: column; gap: 16px; min-width: 0">
 <div class="a2-map" role="group" aria-label="מפת הנכסים">
