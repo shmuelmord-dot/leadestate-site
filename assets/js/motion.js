@@ -1,6 +1,6 @@
 // Scroll motion for /info (desktop upgrade, 2026-12-13; spec: SCROLL-SPEC.md of that package).
 // Desktop (1024px and up): headings and cards that rise in, the progress bar, the chapters rail, the hero, five pinned
-// scenes (01, 04, 09, 11 and the burst pipe) and the who-we-are photo. Phones: the iPhones scene in 04. Both: the
+// scenes (01, 04, 09, 11 and the burst pipe) and the who-we-are photo. Phones: no scene (04 is a tap there since 2026-12-14). Both: the
 // running numbers. No libraries: info.js calls motionFrame() from its one passive scroll listener (inside rAF), and the
 // rest runs on IntersectionObserver. Only transform, opacity, clip-path and small bars move; nothing changes layout
 // while scrolling (positions are measured on resize, not per frame).
@@ -52,7 +52,7 @@ function setModes() {
   moOn = !RM.matches;
   wide = WIDE.matches;
   pinOn = moOn && wide && TALL.matches;
-  mOn = moOn && !wide;
+  mOn = false; // the phone's 04 scene was retired on 2026-12-14 (Shmuel: too much scrolling); 04 is a tap/switch there
   attr(doc, 'data-mo', moOn);
   attr(doc, 'data-mo-pin', pinOn);
   attr(doc, 'data-mo-m', mOn);

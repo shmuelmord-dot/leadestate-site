@@ -114,13 +114,20 @@ export function signupVals(st, set, opts, isl) {
   };
 }
 
+// The explainer file, re-encoded 2026-12-14 (peaks capped, a keyframe every 2s): phones get 540×960 (11.8 MB, plays
+// without stopping on a 1.6 Mbps link), wider screens 720×1280. Picked once at load, so a render never swaps the src
+// under a playing video.
+const EXPLAINER_SRC = 'assets/video/' + (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 1023px)').matches ? 'le-explainer-540.mp4' : 'le-explainer-720-v2.mp4');
+
+// No autoplay attribute: the island renders into a detached copy first, and with autoplay each copy started its own
+// download of the whole file (17 parallel downloads in 20s on a phone, measured 2026-12-14). The tap starts it instead.
 export function explainerHtml() {
   const id = LE.C.EXPLAINER_VIMEO_ID;
   const style = 'position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000000; border: 0';
   if (id) {
     return '<iframe id="explainer-player" src="https://player.vimeo.com/video/' + encodeURIComponent(id) + '?autoplay=1&playsinline=1&title=0&byline=0&portrait=0&dnt=1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="ההסבר" style="' + style + '"></iframe>';
   }
-  return '<video id="explainer-player" src="assets/video/le-explainer-720.mp4" poster="assets/video/le-explainer-poster.webp" controls autoplay playsinline preload="none" style="' + style + '"></video>';
+  return '<video id="explainer-player" src="' + EXPLAINER_SRC + '" poster="assets/video/le-explainer-poster.webp" controls playsinline preload="none" style="' + style + '"></video>';
 }
 
 /** Start tracking the explainer once its player exists (after play). */

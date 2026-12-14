@@ -1,9 +1,9 @@
 // The home page "/" · the full LeadEstate site (handoff-fullsite 2026-12-09, copy.md; the home page since 2026-12-14).
 // The team sends it as a personal link, /info?lid=… (info.html: the same page, its address swapped to "/"). Order (Shmuel, 2026-12-13): header (chapters + contents), hero (headline only),
-// "ככה זה עובד" (explainer), 01 the first question, 02 the US map (#inside), 03 the full video (#vsl), 04 two iPhones
+// "איך זה עובד?" (explainer), 01 the first question, 02 the US map (#inside), 03 the full video (#vsl), 04 two iPhones
 // (#compare), 05 AI (#ai), 06 how an asset is built, 07 exclusive leads, 08 the numbers (#numbers), 09 where the money
-// goes, 10 crash test (the signed asset file), 11 timeline, 12 who we are, 13 check us, 14 who puts what + terms,
-// 15 the long training, 16 before you continue, 17 FAQ, then the form, the closing and the footer. A floating
+// goes, 10 the asset's value (×36, added 2026-12-14), 11 crash test (the signed asset file), 12 timeline, 13 who we are,
+// 14 check us, 15 who puts what + terms, 16 the long training, 17 before you continue, 18 FAQ, then the form, the closing and the footer. A floating
 // "לקביעת שיחה" button replaces the hero's booking buttons.
 // Events (INTEGRATIONS §2–4): stage info_viewed (once per lead per day, never moves last_stage), view_info,
 // ViewContent info-hub, info_nav_<anchor>, info_menu_open, cta_apply (where: fab / menu / …), whatsapp_click, ix_*.
@@ -11,7 +11,7 @@ import { mount } from '../js/island.js';
 import * as LE from '../js/le.js';
 import { view, setDesk } from './views/info.view.js';
 import { wireWhatsApp, explainerHtml, trackExplainer, playExplainerNow } from './signup.js';
-import { sectionsState, sectionsVals, sectionsDidMount, wireApplyCta, applyHref } from './sections.js';
+import { sectionsState, sectionsVals, wireApplyCta, applyHref, FLOW, DD, STAGES, COST_BASE } from './sections.js';
 import { motionMount, motionFrame, motionAfterRender } from '../js/motion.js';
 
 const hasDom = typeof window !== 'undefined';
@@ -25,26 +25,56 @@ const TIERS = [
   { label: '5 אתרים', sites: 5, you: 198000, ours: 22000, sub: 'עלות הקמה של ₪44,000 לאתר · תשלום בחתימה' },
 ];
 const FIT = [['אני עלול להזדקק לכסף הזה בשנים הקרובות', 'נכס כזה מתאים רק לכסף שלא תצטרך בשנים הקרובות.'], ['אני מחפש התחייבות לתשואה', 'אין התחייבות לתשואה, ואפשר להפסיד את כל הסכום.'], ['אני רוצה לראות הכנסה כבר בחודש הראשון', 'כ-30 יום מאישור השוק עד שהאתר באוויר, וכשנה עד שוכר קבוע.'], ['אין לי ₪59,400 + מע״מ פנויים', 'החלק שלך בנכס אחד הוא ₪59,400 + מע״מ. אפשר לפרוס באשראי עד 12 תשלומים או לבדוק מימון דרך פיימנט, אבל זה עדיין כסף שצריך להיות פנוי.']];
-export const FAQ = [['אם זה כל כך טוב, למה אתם לא שומרים את זה לעצמכם?', 'כי כדי לבנות הרבה נכסים צריך הון. יש לנו יותר בעלי מקצוע שרוצים לשכור אתרים ממה שאנחנו מסוגלים לבנות לבד. זה כמו יזם נדל״ן שכבר יש לו את הבנקים, הקבלנים והאדריכלים, ומביא משקיעים כדי לבנות בגדול: אתה מביא את ההון, אנחנו מביאים את הרשת, הצוותים והשוכרים. ו-10% מעלות ההקמה יוצאים מהכסף שלנו.'], ['יש תשואה מובטחת?', 'לא. אין התחייבות לתשואה, ואפשר להפסיד את כל הסכום. מה שאנחנו כן נותנים: נכס על שמך, צוות שעובד עליו כל חודש, ושקיפות מלאה על כל ליד וכל דולר בדשבורד.'], ['האתר באמת שלי?', 'כן. הדומיין, הטלפון, ה-LLC וחשבון ה-Stripe רשומים על שמך, ואתה מאשר כל שוכר. הרישום תלוי בגורמים חיצוניים, ולפי הניסיון שלנו הוא מסתיים בדרך כלל תוך כחודש וחצי מתחילת העבודה. מה שמשותף לנו: 60/40 ברווח הנקי, ו-40% מהשווי אם הנכס נמכר. כל התנאים מופיעים בכתב לפני שחותמים.'], ['מה קורה אם השוכר עוזב?', 'האתר נשאר שלך, והקידום ממשיך. הצוות שלנו מחפש את השוכר הבא. בתקופה בלי שוכר ההכנסה יכולה לרדת או להיעצר. זה סיכון אמיתי, ולכן הוא כתוב כאן.'], ['מתי מתחילים לראות הכנסה?', 'האתר עולה לאוויר כ-30 יום מאישור השוק, ואז מתחיל הקידום האורגני, וזה לוקח זמן. בחודשים הראשונים אין הכנסה, וזה צפוי. עד שוכר קבוע עובר בערך שנה, ובדרך הלידים נמכרים אחד אחד. זה נכס לטווח ארוך.'], ['מה אם גוגל משנה את האלגוריתם?', 'בגלל זה הקידום אצלנו לא נגמר: עובדים על האתר כל חודש כל עוד הנכס פעיל, ומקדמים אותו גם במנועי AI כמו ChatGPT, כדי שהפניות לא יגיעו ממקור אחד בלבד. ועדיין, שינויים בגוגל הם חלק מהסיכון.'], ['צריך לדעת אנגלית או להבין באתרים?', 'לא. אנחנו בונים, מקדמים, מוצאים שוכר ומתפעלים. אתה רואה הכל בעברית, בדשבורד ובדוח החודשי, ואנחנו זמינים בעברית לכל שאלה.'], ['איך אתם מרוויחים, ויש דמי ניהול?', 'אין דמי ניהול חודשיים. ההכנסה שלנו מהנכס היא 40% מהרווח הנקי שלו, כל חודש לכל חיי הנכס, ו-40% מהשווי אם הוא נמכר. 60% מהרווח הנקי הם שלך. ו-10% מעלות ההקמה יוצאים מהכסף שלנו.'], ['כמה זה עולה, ואיך משלמים?', 'עלות ההקמה של אתר היא ₪66,000 + מע״מ: ₪59,400 + מע״מ ממך, ו-₪6,600 מהכסף שלנו. יש גם חבילות של 2 אתרים (₪99,000 + מע״מ) ו-5 אתרים (₪198,000 + מע״מ). התשלום בחתימה: בהעברה בנקאית, בכרטיס אשראי עד 12 תשלומים (ריבית חברת האשראי לא כלולה), או במימון דרך פיימנט בהוראת קבע, בכפוף לבדיקת זכאות. יש 48 שעות לביטול בניכוי 5%, ואחריהן אין ביטול ואין החזר. אף פעם לא נבקש עוד כסף. בפגישה פותחים את כל המספרים, ולפני שמשלמים מקבלים מסמך עם כל התנאים.'], ['מה אפשר לעשות עם האתר בהמשך?', 'הנכס רשום על שמך. אפשר למכור אותו, ואז 40% מהשווי עוברים אלינו. אפשר גם להחליף מפעיל או לנהל אותו בעצמך: שמאי חיצוני לנכסים דיגיטליים מעריך את האתר, ואתה קונה מאיתנו את ה-40% לפי ההערכה. הכל מפורט במסמך התנאים. אין התחייבות למחיר או לקונה.'], ['מה עם מיסוי ומטבע?', 'השכירות משולמת בדולרים, אז שער הדולר משפיע על מה שמגיע אליך בשקלים. בפגישה נסביר איך הכסף עובר אליך. הדיווח למס בישראל ובארה״ב, כולל הדיווחים השנתיים של ה-LLC, באחריות רואה החשבון שלך. נשמח להמליץ על רו״ח, אבל זה לא חלק מהשירות.'], ['מה זה בעצם ״ליד״?', 'פנייה של לקוח אמיתי שמחפש שירות. למשל, מישהו בצפון קרוליינה שהעץ שלו נפל על הגדר, מחפש בגוגל ״tree removal near me״, מגיע לאתר שלך ומתקשר. השיחה הזו היא ליד, והיא עוברת לעסק המקומי ששוכר את האתר.'], ['איך אני יודע מה קורה עם האתר?', 'דשבורד חי ודוח חודשי: איפה האתר מופיע בגוגל, כמה שיחות נכנסו, הקלטות השיחות, אילו לידים נמכרו, חשבוניות, ההכנסה בדולרים והחלק שלך.'], ['זה עומד בכללים של גוגל?', 'כן. כל עמוד נכתב כדי לעזור לאנשים אמיתיים ונבדק על ידי אדם לפני שהוא עולה. אנחנו לא פותחים פרופילים מזויפים בגוגל מפות ולא ממציאים כתובות.']];
+export const FAQ = [['אם זה כל כך טוב, למה אתם לא שומרים את זה לעצמכם?', 'כי כדי לבנות הרבה נכסים צריך הון. יש לנו יותר בעלי מקצוע שרוצים לשכור אתרים ממה שאנחנו מסוגלים לבנות לבד. זה כמו יזם נדל״ן שכבר יש לו את הבנקים, הקבלנים והאדריכלים, ומביא משקיעים כדי לבנות בגדול: אתה מביא את ההון, אנחנו מביאים את הרשת, הצוותים והשוכרים. ו-10% מעלות ההקמה יוצאים מהכסף שלנו.'], ['יש תשואה מובטחת?', 'לא. אין התחייבות לתשואה, ואפשר להפסיד את כל הסכום. מה שאנחנו כן נותנים: נכס על שמך, צוות שעובד עליו כל חודש, ושקיפות מלאה על כל ליד וכל דולר בדשבורד.'], ['האתר באמת שלי?', 'כן. הדומיין, הטלפון, החברה האמריקאית (LLC), מסוף הסליקה וחשבון הבנק רשומים על שמך, ואתה מאשר כל שוכר. הרישום תלוי בגורמים חיצוניים, ולפי הניסיון שלנו הוא מסתיים בדרך כלל תוך כחודש וחצי מתחילת העבודה. מה שמשותף לנו: 60/40 ברווח הנקי, ו-40% מהשווי אם הנכס נמכר. כל התנאים מופיעים בכתב לפני שחותמים.'], ['מה קורה אם השוכר עוזב?', 'האתר נשאר שלך, והקידום ממשיך. הצוות שלנו מחפש את השוכר הבא. בתקופה בלי שוכר ההכנסה יכולה לרדת או להיעצר. זה סיכון אמיתי, ולכן הוא כתוב כאן.'], ['מתי מתחילים לראות הכנסה?', 'האתר עולה לאוויר כ-30 יום מאישור השוק, ואז מתחיל הקידום האורגני, וזה לוקח זמן. בחודשים הראשונים אין הכנסה, וזה צפוי. עד שוכר קבוע עובר בערך שנה, ובדרך הלידים נמכרים אחד אחד. זה נכס לטווח ארוך.'], ['מה אם גוגל משנה את האלגוריתם?', 'בגלל זה הקידום אצלנו לא נגמר: עובדים על האתר כל חודש כל עוד הנכס פעיל, ומקדמים אותו גם במנועי AI כמו ChatGPT, כדי שהפניות לא יגיעו ממקור אחד בלבד. ועדיין, שינויים בגוגל הם חלק מהסיכון.'], ['צריך לדעת אנגלית או להבין באתרים?', 'לא. אנחנו בונים, מקדמים, מוצאים שוכר ומתפעלים. אתה רואה הכל בעברית, בדשבורד ובדוח החודשי, ואנחנו זמינים בעברית לכל שאלה.'], ['איך אתם מרוויחים, ויש דמי ניהול?', 'אין דמי ניהול חודשיים. ההכנסה שלנו מהנכס היא 40% מהרווח הנקי שלו, כל חודש לכל חיי הנכס, ו-40% מהשווי אם הוא נמכר. 60% מהרווח הנקי הם שלך. ו-10% מעלות ההקמה יוצאים מהכסף שלנו.'], ['כמה זה עולה, ואיך משלמים?', 'עלות ההקמה של אתר היא ₪66,000 + מע״מ: ₪59,400 + מע״מ ממך, ו-₪6,600 מהכסף שלנו. יש גם חבילות של 2 אתרים (₪99,000 + מע״מ) ו-5 אתרים (₪198,000 + מע״מ). התשלום בחתימה: בהעברה בנקאית, בכרטיס אשראי עד 12 תשלומים (ריבית חברת האשראי לא כלולה), או במימון דרך פיימנט בהוראת קבע, בכפוף לבדיקת זכאות. יש 48 שעות לביטול בניכוי 5%, ואחריהן אין ביטול ואין החזר. אף פעם לא נבקש עוד כסף. בפגישה פותחים את כל המספרים, ולפני שמשלמים מקבלים מסמך עם כל התנאים.'], ['מה אפשר לעשות עם האתר בהמשך?', 'הנכס רשום על שמך. אפשר למכור אותו, ואז 40% מהשווי עוברים אלינו. אפשר גם להחליף מפעיל או לנהל אותו בעצמך: שמאי חיצוני לנכסים דיגיטליים מעריך את האתר, ואתה קונה מאיתנו את ה-40% לפי ההערכה. הכל מפורט במסמך התנאים. אין התחייבות למחיר או לקונה.'], ['הנכס עולה בשווי?', 'הוא יכול לעלות. לפי ביצועי הלקוחות שלנו, אתר מניב שווה בערך פי 36 מהרווח הגולמי החודשי שלו, והמכפיל משתנה בין תחומים ובין ערים. ככל שהאתר ותיק יותר, מביא יותר לידים ויש לו שוכר קבוע, הוא שווה יותר. אם מוכרים, 60% מהשווי שלך ו-40% שלנו. זו הערכה, לא הבטחה, ואין התחייבות למחיר או לקונה.'], ['מה עם מיסוי ומטבע?', 'השכירות משולמת בדולרים, אז שער הדולר משפיע על מה שמגיע אליך בשקלים. בפגישה נסביר איך הכסף עובר אליך. הדיווח למס בישראל ובארה״ב, כולל הדיווחים השנתיים של ה-LLC, באחריות רואה החשבון שלך. נשמח להמליץ על רו״ח, אבל זה לא חלק מהשירות.'], ['מה זה בעצם ״ליד״?', 'פנייה של לקוח אמיתי שמחפש שירות. למשל, מישהו בצפון קרוליינה שהעץ שלו נפל על הגדר, מחפש בגוגל ״tree removal near me״, מגיע לאתר שלך ומתקשר. השיחה הזו היא ליד, והיא עוברת לעסק המקומי ששוכר את האתר.'], ['איך אני יודע מה קורה עם האתר?', 'דשבורד חי ודוח חודשי: איפה האתר מופיע בגוגל, כמה שיחות נכנסו, הקלטות השיחות, אילו לידים נמכרו, חשבוניות, ההכנסה בדולרים והחלק שלך.'], ['זה עומד בכללים של גוגל?', 'כן. כל עמוד נכתב כדי לעזור לאנשים אמיתיים ונבדק על ידי אדם לפני שהוא עולה. אנחנו לא פותחים פרופילים מזויפים בגוגל מפות ולא ממציאים כתובות.']];
 
-const OPTS = { page: 'info', data: { faq: FAQ, fit: FIT, tiers: TIERS } };
+// 09 · where the money goes, in plain words (Shmuel, 2026-12-14: the investor does not know yet what an LLC or Stripe is)
+const FLOW_INFO = FLOW.map((f, i) => (i === 1 ? ['ישר לחשבון הבנק האמריקאי שלך', 'חשבון שפתחנו עבורך, בבעלותך הבלעדית.'] : f));
+const STAGES_INFO = STAGES.map((s, i) => (i === 0 ? Object.assign({}, s, { text: 'האתר, הטלפון, החברה האמריקאית וחשבון הבנק, הכול על שמך. זה החלק הקל: אתר עם דומיין, לבד, שווה מעט.' })
+  : i === 3 ? Object.assign({}, s, { text: 'השוכר משלם ישר לחשבון הבנק האמריקאי שלך. הרווח הנקי מתחלק 60/40 כל חודש, לכל חיי הנכס.' }) : s));
+// 13 · check us: 8 questions (the first two in plain words; "where does my money go" and "any more costs" added 2026-12-14)
+const DD_INFO = [
+  ['על שם מי הנכס?', 'על שמך', 'האתר, הטלפון, החברה האמריקאית, מסוף הסליקה וחשבון הבנק, הכול על שמך. ואתה מאשר כל שוכר.'],
+  ['לאן נכנס הכסף?', 'לחשבון שלך', 'השוכר משלם ישר לחשבון הבנק האמריקאי שפתחנו עבורך, בבעלותך הבלעדית. יורדות העלויות הישירות, הרווח הנקי מתחלק 60/40 כל חודש בפיצול אוטומטי, וכל דולר מופיע בדשבורד.'],
+  ['לאן ההשקעה הראשונית שלי הולכת?', 'לנכס שלך', 'כל השקל הולך להקמה ולקידום של הנכס שלך:', [
+    'הקמת הנכסים על שמך: חברה אמריקאית, מסוף סליקה וחשבון בנק.',
+    'מחקר שוק מעמיק ומדויק, גם על האזור וגם על התחום.',
+    'פרסום מקומי שמוצא שוכרים פוטנציאליים עוד לפני שבנינו את האתר.',
+    'בניית האתר.',
+    'קידום בגוגל ובמנועי AI כמו ChatGPT.',
+    'שיפורים ואופטימיזציות שלא נגמרים, כל עוד הנכס פעיל.',
+  ]],
+  ['יש הוצאות נוספות?', 'לא', 'לא. ההשקעה הראשונית כוללת הכל, ואין הוצאות נוספות עד שהאתר מתחיל להכניס. מהרגע שיש הכנסה, העלויות הישירות (אחסון, טלפון ותחזוקה) יורדות מהשכירות לפני החלוקה, לא מהכיס שלך.'],
+].concat(DD.slice(2));
+
+// 15 · what the setup cost covers, in the same plain words
+const COST_BASE_INFO = COST_BASE.map((x) => (x === 'פתיחת LLC וחשבון Stripe על שמך' ? 'פתיחת חברה אמריקאית, מסוף סליקה וחשבון בנק על שמך' : x));
+
+const OPTS = { page: 'info', data: { faq: FAQ, fit: FIT, tiers: TIERS, flow: FLOW_INFO, dd: DD_INFO, stages: STAGES_INFO, costBase: COST_BASE_INFO, fitX: true } };
 
 // ---- 00 · the chapters, in page order (Shmuel's order of 2026-12-13): [anchor, number, title as in the section label].
 // They drive the header (rail on wide screens, the current chapter on phones), the reading-progress line under it and
-// the table of contents. The opener ("ככה זה עובד") and the form ("השארת פרטים") frame them without a number.
-const CHAPTERS = [['s03', '01', 'השאלה הראשונה'], ['inside', '02', 'ככה זה נראה מבפנים'], ['vsl', '03', 'הסרטון המלא'], ['compare', '04', 'נכס, בלי כאב הראש'], ['ai', '05', 'ומה היופי האמיתי?'], ['s01', '06', 'איך נכס נבנה באמת'], ['s02', '07', 'לידים בלעדיים'], ['numbers', '08', 'המספרים'], ['s04', '09', 'לאן הולך הכסף'], ['s05', '10', 'מבחן ריסוק'], ['s07', '11', 'ציר זמן'], ['s08', '12', 'מי אנחנו'], ['s09', '13', 'תבדוק אותנו'], ['s10', '14', 'מי שם כמה'], ['training-video', '15', 'ההדרכה המלאה'], ['s11', '16', 'לפני שממשיכים'], ['s12', '17', 'שאלות נפוצות']];
-const OPENER = ['explainer', 'ככה זה עובד'];
+// the table of contents. The opener ("איך זה עובד?") and the form ("השארת פרטים") frame them without a number.
+const CHAPTERS = [['s03', '01', 'השאלה הראשונה'], ['inside', '02', 'ככה זה נראה מבפנים'], ['vsl', '03', 'הסרטון המלא'], ['compare', '04', 'נכס, בלי כאב הראש'], ['ai', '05', 'ומה היופי האמיתי?'], ['s01', '06', 'איך נכס נבנה באמת'], ['s02', '07', 'לידים בלעדיים'], ['numbers', '08', 'המספרים'], ['s04', '09', 'לאן הולך הכסף'], ['value', '10', 'השבחת הנכס'], ['s05', '11', 'מבחן ריסוק'], ['s07', '12', 'ציר זמן'], ['s08', '13', 'מי אנחנו'], ['s09', '14', 'תבדוק אותנו'], ['s10', '15', 'מי שם כמה'], ['training-video', '16', 'ההדרכה המלאה'], ['s11', '17', 'לפני שממשיכים'], ['s12', '18', 'שאלות נפוצות']];
+const OPENER = ['explainer', 'איך זה עובד?'];
 const CLOSER = ['contact', 'השארת פרטים'];
 const NAV_IDS = [OPENER[0]].concat(CHAPTERS.map((c) => c[0]), [CLOSER[0]]);
 const ACTIVE_TOP = 140; // a section is "in view" once its top passes this line under the sticky header
 
-// ---- 06 · the business owner's bill (06-numbers-logic.js) ----
-const JOB = [['החלפת גג', 'גגן', 31871, 228], ['החלפת חלונות', 'חברת חלונות', 22073, 200], ['קריאת שירות למיזוג', 'טכנאי מיזוג', 2110, 128]];
+// ---- 08 · the business owner's bill (06-numbers-logic.js; "one job vs one lead" dropped 2026-12-14) ----
 const NUM_TR = [['מערכות סולאריות', 243], ['גגות ומרזבים', 228], ['חלונות ודלתות', 200], ['קבלנים כלליים', 166], ['צביעה', 138], ['אינסטלציה', 129], ['חימום והסקה', 129], ['מיזוג אוויר', 128], ['גינון', 118], ['וילונות ותריסים', 113]];
+
+// ---- 10 · the asset's value: about ×36 its monthly gross profit (Shmuel, 2026-12-14: from our clients' results; it moves
+// between trades and cities). On a sale 60% of the value is the investor's and 40% ours (the terms). ----
+const VAL_X = 36;
+const VAL_OPTS = [1000, 1500, 2500, 3500];
 
 // ---- 09 · inside: the US map (09-map-logic.js). [trade, city, rent $/mo, since, leads/mo] + pin position % ----
 const SITES = [['ניקוי מרזבים', 'Knoxville, TN', 1000, 'ספט׳ 2026', 14], ['שטיפה בלחץ', 'Charleston, SC', 1075, 'אוג׳ 2026', 16], ['התקנת גדרות', 'Boise, ID', 1150, 'יולי 2026', 14], ['כריתת עצים', 'Chattanooga, TN', 1200, 'אוק׳ 2026', 14], ['בטון ושבילי גישה', 'Fort Worth, TX', 1250, 'יוני 2026', 20], ['הדברה', 'Jacksonville, FL', 1325, 'מאי 2026', 20], ['תיקון דלתות מוסך', 'Henderson, NV', 1400, 'אוג׳ 2026', 19], ['גינון', 'Greenville, SC', 1475, 'אפר׳ 2026', 22], ['חשמלאי', 'Colorado Springs, CO', 1550, 'ספט׳ 2026', 19], ['טיפול בעובש', 'Baton Rouge, LA', 1625, 'יוני 2026', 20], ['צביעת בתים', 'Nashville, TN', 1700, 'יולי 2026', 22], ['איטום מרתפים', 'Pittsburgh, PA', 1800, 'מאי 2026', 27], ['החלפת חלונות', 'Columbus, GA', 1875, 'אוג׳ 2026', 21], ['מיזוג אוויר', 'Phoenix, AZ', 1950, 'אפר׳ 2026', 26], ['אינסטלציה', 'Charlotte, NC', 2050, 'יוני 2026', 26], ['שיפוץ מטבחים', 'Austin, TX', 2150, 'מרץ 2026', 28], ['גגות', 'Oklahoma City, OK', 2200, 'יולי 2026', 26], ['נזקי מים', 'Orlando, FL', 2300, 'מאי 2026', 27], ['תיקון יסודות', 'Houston, TX', 2425, 'אפר׳ 2026', 30], ['מערכות סולאריות', 'Las Vegas, NV', 2500, 'מרץ 2026', 38]];
 const PINS = [[73.2, 57.19], [81.69, 67.13], [17.9, 25.19], [70.89, 61.05], [48.49, 71.36], [79.26, 76.97], [16.39, 53.56], [76.33, 60.68], [35.45, 47.57], [60.6, 79.58], [67.92, 57.39], [78.59, 38.98], [72.18, 70.53], [20.64, 64.67], [79.07, 58.57], [47.6, 80.59], [48.22, 61.25], [80.44, 83.38], [52.29, 82.52], [16.17, 52.99]];
+// The other dots on the map (a2-more in the views): the rest of the 120+ properties, placed on major US cities for now
+// (Shmuel, 2026-12-14, until he sends the full list). "ליד חדש" pops over the map from the 20 open sites (LEAD_MS).
+const LEAD_MS = 3400;
+const LEAD_KIND = ['שיחה נכנסת', 'טופס מהאתר', 'שיחה נכנסת'];
 const dash = (kind, i) => 'assets/img/dash/' + kind + '-' + String(i + 1).padStart(2, '0') + '.webp';
 const MAP_START = 4; // Fort Worth, as in the mockup
 const MAP_AUTO_MS = 4500;
@@ -56,6 +86,10 @@ const ix = (name) => { if (fired[name]) return; fired[name] = 1; LE.ev(name, { p
 // ---- "הסרטון המלא" (#vsl): the process video, self-hosted, play and pause only ----
 const PLAY_ICON = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"></path></svg>';
 const PAUSE_ICON = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>';
+/** Is any video on the page playing? The page's own timers (the map, "ליד חדש") wait meanwhile, so the video gets the
+ *  phone's attention (2026-12-14). */
+const vidPlaying = () => Array.prototype.some.call(document.querySelectorAll('video'), (v) => !v.paused && !v.ended);
+
 /** Shmuel's rule (2026-12-10): the visitor can play and pause, never jump forward or back. The player sits in a
  *  data-keep block, so the island's re-renders never touch it; this wires it once. Tracked as process_video_*. */
 function wireProcessVideo() {
@@ -140,7 +174,7 @@ function navVals(st, set) {
   };
 }
 
-/** 02 · the two phones; on mobile one at a time with the switch. */
+/** 04 · the two phones; on a phone one at a time, with the switch or a tap on the phone. */
 function compareVals(st, set) {
   const apt = st.side !== 'le';
   return {
@@ -149,26 +183,30 @@ function compareVals(st, set) {
     cmpLbg: !apt ? B1 : 'transparent', cmpLc: !apt ? '#FFFFFF' : '#B8C0DA',
     showApt: () => set({ side: 'apt' }),
     showLe: () => { ix('ix_compare_le'); set({ side: 'le' }); },
+    // phones: a tap on the phone (or the hint under it) shows the other one (2026-12-14, instead of the scroll scene)
+    tapPhone: () => { if (island.state.wide) return; if (apt) ix('ix_compare_le'); set({ side: apt ? 'le' : 'apt' }); },
+    tapLabel: apt ? 'לחץ על הטלפון, ותראה את בעל נכס הלידים' : 'לחץ שוב, וחזור לבעל הדירה',
     cmpIn: st.cmpIn || false,
   };
 }
 
-/** 06 · one Google lead × 15 a month, and one job vs one lead (100 tiles). */
+/** 08 · one Google lead × 15 a month. */
 function numbersVals(st, set) {
   const ti = NUM_TR[st.numT] ? st.numT : 1;
-  const ji = JOB[st.numJ] ? st.numJ : 0;
-  const x = NUM_TR[ti], jb = JOB[ji];
-  const pct = (jb[3] / jb[2]) * 100;
-  const tiles = [];
-  for (let k = 0; k < 100; k++) { const f = Math.max(0, Math.min(1, pct - k)); tiles.push({ w: (f * 100).toFixed(0) + '%' }); }
+  const x = NUM_TR[ti];
   return {
     trades: NUM_TR.map((r, i) => ({ n: r[0], sel: String(i === ti), bg: i === ti ? B1 : '#10162A', bc: i === ti ? B1 : '#26304D', c: i === ti ? '#FFFFFF' : '#B8C0DA', pick: () => { ix('ix_num_trade_' + (i + 1)); set({ numT: i }); } })),
-    jobs: JOB.map((r, i) => ({ n: r[0], sel: String(i === ji), bg: i === ji ? B1 : 'transparent', c: i === ji ? '#FFFFFF' : '#B8C0DA', pick: () => { ix('ix_num_job_' + (i + 1)); set({ numJ: i }); } })),
-    tiles,
     tn: x[0], cpl: money(x[1]), monthly: money(x[1] * 15),
-    jobV: money(jb[2]), jobN: jb[0], jobL: money(jb[3]), jobWho: jb[1],
-    jobLine: 'ליד של ' + money(jb[3]) + ' הוא ' + (pct < 1 ? 'פחות מ-1%' : Math.round(pct) + '%') + ' מעבודה אחת.',
-    tilesLabel: 'ליד של ' + money(jb[3]) + ' מתוך עבודה של ' + money(jb[2]) + ': ' + pct.toFixed(1) + '%',
+  };
+}
+
+/** 10 · the value calculator: pick a monthly gross profit, see the asset's estimated value and the split on a sale. */
+function valueVals(st, set) {
+  const i = VAL_OPTS[st.valI] ? st.valI : 1;
+  const worth = VAL_OPTS[i] * VAL_X;
+  return {
+    valOpts: VAL_OPTS.map((n, k) => ({ label: money(n), sel: String(k === i), pick: () => { ix('ix_value_' + (k + 1)); set({ valI: k }); } })),
+    valGross: money(VAL_OPTS[i]), valWorth: money(worth), valYou: money(Math.round(worth * 0.6)), valUs: money(Math.round(worth * 0.4)),
   };
 }
 
@@ -291,8 +329,8 @@ const WIDE = '(min-width: 1024px)';
 let spyNow = null; // the scroll spy, once mounted
 
 export const island = {
-  state: Object.assign(sectionsState(), { playing: false, vsl: false, menuOpen: false, navActive: '', fabHide: false, side: 'apt', cmpIn: false, numT: 1, numJ: 0, mapCur: MAP_START, mapView: 'leads', mapAuto: true, zoom: false, openTerm: 0, cErrors: {}, cConsent: false, cSubmitting: false, cSent: false }),
-  vals: (st, set, isl) => Object.assign(sectionsVals(st, set, isl, OPTS), navVals(st, set), compareVals(st, set), numbersVals(st, set), mapVals(st, set), termVals(st, set), contactVals(st, set), {
+  state: Object.assign(sectionsState(), { playing: false, vsl: false, menuOpen: false, navActive: '', fabHide: false, side: 'apt', cmpIn: false, numT: 1, valI: 1, mapCur: MAP_START, mapView: 'leads', mapAuto: true, zoom: false, openTerm: 0, cErrors: {}, cConsent: false, cSubmitting: false, cSent: false }),
+  vals: (st, set, isl) => Object.assign(sectionsVals(st, set, isl, OPTS), navVals(st, set), compareVals(st, set), numbersVals(st, set), valueVals(st, set), mapVals(st, set), termVals(st, set), contactVals(st, set), {
     applyHref: applyHref(),
     wa: LE.whatsappUrl(),
     playing: !!st.playing,
@@ -312,11 +350,8 @@ export const island = {
   }),
   view,
   didMount: (set, isl) => {
-    // The training page's demo dashboard feed (sections.js) ticks every 2.6s, but /info does not show it. On the desktop
-    // layout (a bigger page) its ticks would re-render the whole page for nothing, so they are dropped there; the phone
-    // keeps today's behaviour.
-    const FEED = ['events', 'seq', 'calls', 'leads', 'spam', 'flash'];
-    sectionsDidMount((p) => { if (isl.state.wide && p && typeof p === 'object' && Object.keys(p).every((k) => FEED.indexOf(k) >= 0)) return; set(p); }, isl);
+    // The training page's demo dashboard feed (sectionsDidMount) is not started here: this page never shows it, and on a
+    // phone its ticks re-rendered the whole page every 2.6s, which also made the videos stutter (2026-12-14).
     wireProcessVideo();
     // Desktop or phone layout: follows the window across 1024px.
     if (window.matchMedia) { const mq = window.matchMedia(WIDE); const on = () => { if (mq.matches === isl.state.wide) return; const go = () => { if (mq.matches === isl.state.wide) return; set({ wide: mq.matches }); if (spyNow) spyNow(); }; if (mq.matches) loadDesk().then(go, () => {}); else go(); }; if (mq.addEventListener) mq.addEventListener('change', on); else if (mq.addListener) mq.addListener(on); }
@@ -324,6 +359,21 @@ export const island = {
     // The chapter in view (header and contents), and how far into each chapter the reader is (the progress line under
     // the header: one segment per chapter, filled straight in the DOM, since that strip is data-keep).
     const secs = NAV_IDS.map((id) => document.getElementById(id));
+    // While a video plays, the phone header's chapter is written straight in the DOM, without a whole-page render (a
+    // render costs up to half a second on a slow phone); the page catches up when the video pauses or ends.
+    let navLag = false;
+    const patchChap = (cur) => {
+      isl.state = Object.assign({}, isl.state, { navActive: cur });
+      const nv = navVals(isl.state, set);
+      const k = document.querySelector('.nv-k'), tt = document.querySelector('.nv-t'), btn = document.querySelector('.nv-btn');
+      if (k) k.textContent = nv.chapKicker;
+      if (tt) tt.textContent = nv.chapTitle;
+      if (btn) btn.setAttribute('aria-label', nv.menuAria);
+      navLag = true;
+    };
+    const catchUp = () => { if (navLag && !vidPlaying()) { navLag = false; set({}); } };
+    document.addEventListener('pause', catchUp, true);
+    document.addEventListener('ended', catchUp, true);
     const segs = Array.prototype.slice.call(document.querySelectorAll('.nv-prog b'));
     let raf = 0;
     const spy = () => {
@@ -340,7 +390,9 @@ export const island = {
       });
       // the phone header shows the chapter; on the desktop layout the top menu is marked by motion.js, so the page is
       // only re-rendered for it while the contents sheet is open
-      if (cur !== isl.state.navActive && (!isl.state.wide || isl.state.menuOpen)) set({ navActive: cur });
+      if (cur !== isl.state.navActive && (!isl.state.wide || isl.state.menuOpen)) {
+        if (!isl.state.wide && !isl.state.menuOpen && vidPlaying()) patchChap(cur); else set({ navActive: cur });
+      }
     };
     spyNow = () => { if (!raf) raf = requestAnimationFrame(spy); };
     window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(spy); }, { passive: true });
@@ -375,9 +427,41 @@ export const island = {
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const sec = document.getElementById('inside');
     let timer = 0;
-    const start = () => { if (!timer && !reduce) timer = setInterval(() => { const s = isl.state; if (s.mapAuto && !document.hidden) set({ mapCur: ((SITES[s.mapCur] ? s.mapCur : MAP_START) + 1) % SITES.length }); }, MAP_AUTO_MS); };
+    const start = () => { if (!timer && !reduce) timer = setInterval(() => { const s = isl.state; if (s.mapAuto && !document.hidden && !vidPlaying()) set({ mapCur: ((SITES[s.mapCur] ? s.mapCur : MAP_START) + 1) % SITES.length }); }, MAP_AUTO_MS); };
     const stop = () => { clearInterval(timer); timer = 0; };
-    if (sec && 'IntersectionObserver' in window) new IntersectionObserver((es) => es.forEach((en) => (en.isIntersecting ? start() : stop())), { threshold: 0.2 }).observe(sec);
+    // 02 · "ליד חדש": a small notification over the map, and a ping on that site's pin. Straight in the DOM (the feed is
+    // data-keep), so it never re-renders the page. One note at a time on a phone, two on a wide screen.
+    let leadT = 0, leadN = 0;
+    const pushLead = () => {
+      const box = Array.prototype.find.call(document.querySelectorAll('.a2-feed'), (el) => el.offsetParent);
+      if (!box || document.hidden || vidPlaying()) return;
+      let list = box.querySelector('.a2-notes');
+      if (!list) { list = document.createElement('div'); list.className = 'a2-notes'; box.appendChild(list); }
+      const i = (leadN * 7 + 3) % SITES.length;
+      const kind = LEAD_KIND[leadN % LEAD_KIND.length];
+      leadN += 1;
+      const note = document.createElement('div');
+      note.className = 'a2-note';
+      const dot = document.createElement('i');
+      const txt = document.createElement('span');
+      const b = document.createElement('b'); b.textContent = 'ליד חדש · ' + kind;
+      const sm = document.createElement('small'); sm.textContent = SITES[i][0] + ' · ' + SITES[i][1];
+      const now = document.createElement('em'); now.textContent = 'עכשיו';
+      txt.appendChild(b); txt.appendChild(sm);
+      note.appendChild(dot); note.appendChild(txt); note.appendChild(now);
+      list.insertBefore(note, list.firstChild);
+      const max = isl.state.wide ? 2 : 1;
+      Array.prototype.slice.call(list.children, max).forEach((old) => { if (old.__out) return; old.__out = true; old.classList.add('is-out'); setTimeout(() => old.remove(), 450); });
+      const ping = document.createElement('span');
+      ping.className = 'a2-ping';
+      ping.style.left = PINS[i][0] + '%';
+      ping.style.top = PINS[i][1] + '%';
+      box.appendChild(ping);
+      setTimeout(() => ping.remove(), 1700);
+    };
+    const leadOn = () => { if (!leadT && !reduce) { leadT = setInterval(pushLead, LEAD_MS); setTimeout(pushLead, 900); } };
+    const leadOff = () => { clearInterval(leadT); leadT = 0; };
+    if (sec && 'IntersectionObserver' in window) new IntersectionObserver((es) => es.forEach((en) => (en.isIntersecting ? (start(), leadOn()) : (stop(), leadOff()))), { threshold: 0.2 }).observe(sec);
     else start();
     // 04 · the comparison rows come in one after the other the first time the table scrolls into view.
     const tbl = document.querySelector('.c2-tbl');
@@ -429,7 +513,7 @@ if (!hasDom || (window.matchMedia && window.matchMedia(WIDE).matches)) await loa
 if (hasDom) {
   const root = document.getElementById('app');
   island.state.wide = deskOk && !!(window.matchMedia && window.matchMedia(WIDE).matches);
-  // desktop only: chapter 13 starts on its first question (answer shown, ticked), so its answer panel is never empty
+  // desktop only: chapter 14 (check us) starts on its first question (answer shown, ticked), so its answer panel is never empty
   if (island.state.wide && island.state.ddOpen === -1) { island.state.ddOpen = 0; island.state.ddSeen = [0]; }
   mount(root, island);
   wireWhatsApp(root, () => 'whatsapp-info-page', 'info');

@@ -47,6 +47,44 @@ section[id]{scroll-margin-top:84px}
 #contact .c-form button[type="submit"]{width:100%!important;height:62px!important;font-size:19px!important;border-radius:14px!important;margin-top:4px!important}
 #contact>.c-done{padding:36px!important;border-radius:28px!important;background:#fff!important;color:#0A0D18!important;border:0!important}
 #contact .dkv-lead .dk-founders{margin-top:28px}
+/* ---- Shmuel's notes of 2026-12-14: the longer hero headline and its three proof points, 07's second paragraph, 08 with one card, 13's lists ---- */
+#top .dkv .dk-h1{font-size:clamp(40px,3.5vw,50px);line-height:1.12}
+#top .dkv .dk-proof{display:flex;flex-wrap:wrap;gap:10px 26px;margin:24px 0 0;padding:0;list-style:none;font-size:17px;font-weight:700;color:#F4F6FC}
+#top .dkv .dk-proof li{display:flex;align-items:center;gap:10px}
+#top .dkv .dk-proof li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#4282FA;box-shadow:0 0 0 4px rgba(66,130,250,.2)}
+#top .dkv .dk-lead-b{margin-top:14px;color:#F4F6FC}
+#top .dkv .b1-grid{grid-template-columns:minmax(0,760px)}
+#top .dk-dd-ans .dd-list{margin-top:16px;font-size:17px;gap:10px}
+/* ---- 10 · the asset's value (new chapter, 2026-12-14): the calculator beside why it grows and what you can do with it ---- */
+#top .dkv .vl-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:48px;align-items:start}
+#top .dkv .vl-calc{padding:34px 32px;border-radius:26px;gap:22px}
+#top .dkv .vl-k{font-size:14px}
+#top .dkv .vl-x b{font-size:76px}
+#top .dkv .vl-x span{font-size:26px}
+#top .dkv :is(.vl-note,.vl-pl){font-size:16px}
+#top .dkv .btn.vl-chip{min-height:54px;font-size:17px;border-radius:14px}
+#top .dkv .vl-rows{padding:8px 20px 20px;border-radius:18px}
+#top .dkv .vl-row{font-size:17px;padding:14px 0}
+#top .dkv .vl-row.vl-big .mono{font-size:44px}
+#top .dkv .vl-split{gap:12px}
+#top .dkv .vl-split>div{padding:16px 18px;border-radius:14px}
+#top .dkv .vl-split span{font-size:14.5px}
+#top .dkv .vl-split b{font-size:26px}
+#top .dkv .vl-fine{font-size:14px}
+#top .dkv .vl-side{display:flex;flex-direction:column;gap:36px}
+#top .dkv .vl-why,#top .dkv .vl-exit{gap:14px}
+#top .dkv .vl-h{font-size:26px}
+#top .dkv .vl-i{padding:20px 24px;border-radius:18px}
+#top .dkv :is(.vl-i b,.vl-o b){font-size:19px}
+#top .dkv :is(.vl-i span,.vl-o span){font-size:16.5px}
+#top .dkv .vl-o{padding:16px 0}
+#top .dkv .vl-o .n{width:34px;height:34px;font-size:15px}
+/* ---- 02 · the map's "ליד חדש" notes, a size up ---- */
+#top .dkv .a2-notes{top:8px;left:8px;gap:8px}
+#top .dkv .a2-note{padding:9px 14px 9px 12px;gap:10px;border-radius:14px}
+#top .dkv .a2-note b{font-size:14px}
+#top .dkv .a2-note small{font-size:13px}
+#top .dkv .a2-note em{font-size:12px}
 /* ---- the closing: the background photo grows into place ---- */
 /* ---- the desktop mockups ---- */
 #top{--bg:#0A0D18;--card:#141A2E;--card2:#10162A;--line:#26304D;--line2:#1B2342;--blue:#2E59F4;--blue2:#4282FA;--txt:#F2F4FA;--mute:#B8C0DA;--mute2:#8D97B5;--green:#4ADE80;
@@ -359,6 +397,7 @@ html[data-mo] .dkv :is(.dk-trust li,.a2-wrap>div,.dx-b,.b1-grid>div,.dk-term,.dk
 @keyframes dkVidIn{from{opacity:0;transform:translateY(40px) rotate(-3deg) scale(.94)}}
 html[data-mo] .dkv.dk-hero .dk-h1 .wi{animation:dkRise .9s cubic-bezier(.2,.8,.2,1) var(--d,0s) both}
 html[data-mo] .dkv.dk-hero .dk-hero-sub{animation:dkFade .8s cubic-bezier(.2,.8,.2,1) .55s both}
+html[data-mo] .dkv.dk-hero .dk-proof{animation:dkFade .8s cubic-bezier(.2,.8,.2,1) .62s both}
 html[data-mo] .dkv.dk-hero .dk-ctas{animation:dkFade .8s cubic-bezier(.2,.8,.2,1) .7s both}
 html[data-mo] .dkv.dk-hero .dk-note{animation:dkFade .8s cubic-bezier(.2,.8,.2,1) .8s both}
 html[data-mo] .dkv.dk-hero .dk-founders{animation:dkFade .8s cubic-bezier(.2,.8,.2,1) .9s both}

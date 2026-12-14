@@ -14,7 +14,7 @@ const B2 = '#4282FA';
 const TRADES = [['אינסטלציה', 'Plumbing', 'plumbing'], ['גגות', 'Roofing', 'roofing'], ['מיזוג אוויר', 'HVAC', 'hvac'], ['הדברה', 'Pest Control', 'pestcontrol']];
 const CITIES = [['דאלאס', 'Dallas', 'dallas'], ['יוסטון', 'Houston', 'houston'], ['פיניקס', 'Phoenix', 'phoenix'], ['אטלנטה', 'Atlanta', 'atlanta']];
 const HE_IN = ['בדאלאס', 'ביוסטון', 'בפיניקס', 'באטלנטה'];
-const STAGES = [
+export const STAGES = [
   { title: 'האתר', chip: 'כ-30 יום', team: false, text: 'דומיין, טלפון, LLC וחשבון Stripe, הכול על שמך. זה החלק הקל: אתר עם דומיין, לבד, שווה מעט.', cap: 'האתר מוכן. זה החלק הקל. עכשיו מתחילה העבודה האמיתית.' },
   { title: 'הקידום', chip: 'צוות 10+', team: true, text: 'כאן רוב העבודה: מאמרים, קישורים, SEO ו-GEO. מעל 10 אנשי קידום אורגני עובדים על האתר כל חודש, כדי שמי שמחפש בגוגל ובמנועי AI ימצא אותו ויתקשר.', cap: 'צוות הקידום עובד על האתר כל חודש, עד שמי שמחפש מוצא אותו ומתקשר.' },
   { title: 'השוכר', chip: 'צוות 20+', team: true, text: 'מעל 20 אנשים מאתרים עסקים מקומיים שרוצים את הפניות וסוגרים איתם. אתה מאשר כל שוכר.', cap: 'צוות של מעל 20 אנשים מאתר עסק מקומי שרוצה את הפניות. אתה מאשר כל שוכר.' },
@@ -24,7 +24,7 @@ const BUILD_MS = { seo: 1800, tenant: 4800, money: 7600, deed: 9600, rank: [800,
 const RANKS = ['#38', '#14', '#3'];
 const RANK_MONTHS = ['חודש 1', 'חודש 3', 'חודש 6'];
 const HOLD_TICK_MS = 35; // +5% per tick: 700ms to sign
-const FLOW = [['השוכר משלם שכירות', 'עסק מקומי בארה״ב, שאתה אישרת.'], ['לחשבון ה-Stripe של ה-LLC שלך', 'החברה האמריקאית רשומה על שמך.'], ['יורדות העלויות הישירות', 'אחסון, טלפון ותחזוקה.'], ['הרווח הנקי מתחלק', 'בפיצול אוטומטי, כתשלום על העבודה של כל הצוותים מקצה לקצה.']];
+export const FLOW = [['השוכר משלם שכירות', 'עסק מקומי בארה״ב, שאתה אישרת.'], ['לחשבון ה-Stripe של ה-LLC שלך', 'החברה האמריקאית רשומה על שמך.'], ['יורדות העלויות הישירות', 'אחסון, טלפון ותחזוקה.'], ['הרווח הנקי מתחלק', 'בפיצול אוטומטי, כתשלום על העבודה של כל הצוותים מקצה לקצה.']];
 const PAY_THRESHOLD = 94;
 const PAY_STEP_MS = 700;
 const BOARD = [['האתר', 'שלך · בקידום שוטף'], ['הלידים', 'מגיעים ונרשמים בדשבורד'], ['השוכר', 'משלם שכירות לחשבון שלך'], ['המפעיל', 'LeadEstate']];
@@ -51,9 +51,9 @@ const TL = [
 ];
 const TL_HOUSE = [[0, 0, 5, 0, 0], [0, 4, 4, 4, 0], [3, 3, 3, 3, 3], [0, 2, 2, 2, 0], [0, 1, 0, 1, 0]];
 const COST_ENGINE = ['צוות של מעל 10 אנשי קידום אורגני, שמביאים את האתר למקומות הראשונים בגוגל ובמנועי AI, בלי תאריך סיום', 'צוות של מעל 20 אנשים שמאתרים שוכרים, סוגרים איתם ומטפלים בפניות', 'רשת קשרים עם בעלי עסקים בארה״ב, במגוון רחב של תחומים'];
-const COST_BASE = ['מחקר שוק לבחירת עיר ותחום', 'בניית האתר ותוכן', 'דומיין וטלפון על שמך', 'פתיחת LLC וחשבון Stripe על שמך', 'תפעול שוטף לאורך כל חיי הנכס'];
+export const COST_BASE = ['מחקר שוק לבחירת עיר ותחום', 'בניית האתר ותוכן', 'דומיין וטלפון על שמך', 'פתיחת LLC וחשבון Stripe על שמך', 'תפעול שוטף לאורך כל חיי הנכס'];
 const TIERS = [{ label: 'אתר אחד', sites: 1, you: 59400, ours: 6600, sub: 'עיר אחת ותחום אחד · תשלום אחד בחתימה' }, { label: '2 אתרים', sites: 2, you: 99000, ours: 11000, sub: 'עלות הקמה של ₪55,000 לאתר · תשלום אחד בחתימה' }, { label: '5 אתרים', sites: 5, you: 198000, ours: 22000, sub: 'עלות הקמה של ₪44,000 לאתר · תשלום אחד בחתימה' }];
-const DD = [['על שם מי הנכס?', 'על שמך', 'דומיין, טלפון, LLC וחשבון Stripe, הכול על שמך. ואתה מאשר כל שוכר.'], ['לאן נכנס הכסף?', 'לחשבון שלך', 'השוכר משלם לחשבון ה-Stripe של ה-LLC שלך. הרווח הנקי מתחלק 60/40 כל חודש בפיצול אוטומטי, וכל דולר מופיע בדשבורד.'], ['מבטיחים לך תשואה?', 'לא', 'לא. אין התחייבות לתשואה, אפשר להפסיד את כל הסכום, והתרחישים הם הנחות מודל. מה שכן: נתונים אמיתיים בדשבורד, ו-10% מעלות ההקמה שיוצאים מהכסף שלנו.'], ['החברה שמה כסף משלה?', 'כן · 10%', 'כן. 10% מעלות ההקמה של כל נכס יוצאים מהכסף שלנו. באתר אחד: ₪6,600 מתוך ₪66,000.'], ['מה קורה אם החברה מפסיקה לפעול?', 'תיק נכס', 'הנכס רשום על שמך, ואתה מחזיק תיק נכס: כל הגישות, גיבוי מלא של האתר והחוזה עם השוכר. מה קורה עם התפעול קבוע בחוזה, ומקבלים אותו בכתב אחרי הפגישה.'], ['אפשר לראות את הפעילות לפני שמשלמים?', 'כן · ברעננה', 'כן. במשרד שלנו ברעננה, התעשייה 15, רואים את הדשבורדים האמיתיים בלייב.']];
+export const DD = [['על שם מי הנכס?', 'על שמך', 'דומיין, טלפון, LLC וחשבון Stripe, הכול על שמך. ואתה מאשר כל שוכר.'], ['לאן נכנס הכסף?', 'לחשבון שלך', 'השוכר משלם לחשבון ה-Stripe של ה-LLC שלך. הרווח הנקי מתחלק 60/40 כל חודש בפיצול אוטומטי, וכל דולר מופיע בדשבורד.'], ['מבטיחים לך תשואה?', 'לא', 'לא. אין התחייבות לתשואה, אפשר להפסיד את כל הסכום, והתרחישים הם הנחות מודל. מה שכן: נתונים אמיתיים בדשבורד, ו-10% מעלות ההקמה שיוצאים מהכסף שלנו.'], ['החברה שמה כסף משלה?', 'כן · 10%', 'כן. 10% מעלות ההקמה של כל נכס יוצאים מהכסף שלנו. באתר אחד: ₪6,600 מתוך ₪66,000.'], ['מה קורה אם החברה מפסיקה לפעול?', 'תיק נכס', 'הנכס רשום על שמך, ואתה מחזיק תיק נכס: כל הגישות, גיבוי מלא של האתר והחוזה עם השוכר. מה קורה עם התפעול קבוע בחוזה, ומקבלים אותו בכתב אחרי הפגישה.'], ['אפשר לראות את הפעילות לפני שמשלמים?', 'כן · ברעננה', 'כן. במשרד שלנו ברעננה, התעשייה 15, רואים את הדשבורדים האמיתיים בלייב.']];
 const FIT = [['אני עלול להזדקק לכסף הזה בשנים הקרובות', 'נכס כזה מתאים רק לכסף שלא תצטרך בשנים הקרובות.'], ['אני מחפש התחייבות לתשואה', 'אין התחייבות לתשואה, ואפשר להפסיד את כל הסכום.'], ['אני רוצה לראות הכנסה כבר בחודש הראשון', 'כ-30 יום מאישור השוק עד שהאתר באוויר, וכשנה עד שוכר קבוע.'], ['אין לי ₪59,400 + מע״מ פנויים', 'החלק שלך בנכס אחד הוא ₪59,400 + מע״מ, בתשלום אחד בחתימה.']];
 const FAQ = [['מה זה בעצם ״ליד״?', 'פנייה של לקוח אמיתי שמחפש שירות. למשל, מישהו בצפון קרוליינה שהעץ שלו נפל על הגדר, מחפש בגוגל ״tree removal near me״, מגיע לאתר שלך ומתקשר. השיחה הזו היא ליד, והיא עוברת לעסק המקומי ששוכר את האתר.'], ['צריך לדעת אנגלית או להבין באתרים?', 'לא. אנחנו בונים, מקדמים, מוצאים שוכר ומתפעלים. אתה רואה הכל בעברית, בדשבורד ובדוח החודשי.'], ['איך אני יודע מה קורה עם האתר?', 'דשבורד חי ודוח חודשי: איפה האתר מופיע בגוגל, כמה שיחות נכנסו, הקלטות השיחות, אילו לידים נמכרו, חשבוניות, ההכנסה בדולרים והחלק שלך.'], ['איך משלמים?', 'אחרי הפגישה מקבלים את כל התנאים בכתב. תשלום אחד בחתימה. יש 48 שעות לביטול בניכוי 5%, ואחריהן אין ביטול ואין החזר. בלי מימון, בלי הלוואות ובלי דמי ניהול חודשיים, ואף פעם לא נבקש עוד כסף.'], ['מה עם מיסוי?', 'בפגישה נסביר איך הכסף עובר אליך. את הצד המיסויי מומלץ לבדוק עם רואה החשבון שלך.'], ['זה עומד בכללים של גוגל?', 'כן. כל עמוד נכתב כדי לעזור לאנשים אמיתיים ונבדק על ידי אדם לפני שהוא עולה. אנחנו לא פותחים פרופילים מזויפים בגוגל מפות ולא ממציאים כתובות.']];
 
@@ -103,9 +103,9 @@ function buzz() { try { if (navigator.vibrate) navigator.vibrate(35); } catch (e
 
 /** Display values for sections 01–12. opts: {page}. */
 export function sectionsVals(st, set, island, opts) {
-  // A page can bring its own copy for a few lists (opts.data: faq, fit, tiers); /training uses the defaults.
+  // A page can bring its own copy for a few lists (opts.data: faq, fit, tiers, flow, dd, stages, costBase); /training uses the defaults.
   const D = (opts && opts.data) || {};
-  const FAQ_ = D.faq || FAQ, FIT_ = D.fit || FIT, TIERS_ = D.tiers || TIERS;
+  const FAQ_ = D.faq || FAQ, FIT_ = D.fit || FIT, TIERS_ = D.tiers || TIERS, FLOW_ = D.flow || FLOW, DD_ = D.dd || DD, STAGES_ = D.stages || STAGES, COST_BASE_ = D.costBase || COST_BASE;
   const cur = () => (island ? island.state : st);
 
   // 01 · build the asset
@@ -147,7 +147,7 @@ export function sectionsVals(st, set, island, opts) {
   const cities = CITIES.map((x, i) => ({ he: x[0], en: x[1], pressed: String(i === st.city), border: i === st.city ? B1 : '#2E3A63', bg: i === st.city ? B1 : '#141A2E', sub: i === st.city ? '#DCE4FF' : '#8D97B5', pick: () => set({ city: i }) }));
   const domain = st.stage >= 0 ? ct[2] + tr[2] + 'pro.com' : 'about:blank';
   const sIdx = st.stage;
-  const stages = STAGES.map((s, i) => {
+  const stages = STAGES_.map((s, i) => {
     const done = st.built || sIdx > i;
     const current = sIdx === i;
     return { n: String(i + 1), title: s.title, chip: s.chip, text: s.text, done, notDone: !done, current: current ? 'step' : 'false', border: current ? B2 : '#26304D', glow: current ? '0 0 0 5px rgba(46, 89, 244, 0.28)' : 'none', chipBg: s.team ? B1 : '#1C2440', chipFg: s.team ? '#FFFFFF' : '#B8C0DA', pick: () => showStage(i, false) };
@@ -191,9 +191,9 @@ export function sectionsVals(st, set, island, opts) {
     if (v >= PAY_THRESHOLD) pay(); else set({ slide: v });
   };
   const step = st.step;
-  const flow = FLOW.map((f, i) => {
+  const flow = FLOW_.map((f, i) => {
     const lit = st.paid && i <= step;
-    return { n: String(i + 1), title: f[0], sub: f[1], hasLine: i < FLOW.length - 1, ring: lit ? B2 : B1, dot: lit ? B1 : '#0F1426', num: lit ? '#FFFFFF' : B2, line: (st.paid && i < step) ? B2 : '#26304D', op: (!st.paid || i <= step) ? (st.paid ? '1' : '0.55') : '0.35' };
+    return { n: String(i + 1), title: f[0], sub: f[1], hasLine: i < FLOW_.length - 1, ring: lit ? B2 : B1, dot: lit ? B1 : '#0F1426', num: lit ? '#FFFFFF' : B2, line: (st.paid && i < step) ? B2 : '#26304D', op: (!st.paid || i <= step) ? (st.paid ? '1' : '0.55') : '0.35' };
   });
 
   // 05 · crash test
@@ -237,15 +237,15 @@ export function sectionsVals(st, set, island, opts) {
 
   // 09 · due diligence
   const seenList = st.ddSeen || [];
-  const dd = DD.map((d, i) => {
+  const dd = DD_.map((d, i) => {
     const open = st.ddOpen === i;
     const seen = seenList.indexOf(i) !== -1;
     return {
-      q: d[0], verdict: d[1], a: d[2], open, seen, expanded: String(open),
+      q: d[0], verdict: d[1], a: d[2], items: d[3] || null, open, seen, expanded: String(open),
       border: open ? B2 : (seen ? '#2E3A63' : '#26304D'), ring: seen ? '#4ADE80' : '#3A4568', dot: seen ? '#4ADE80' : 'transparent', rot: open ? 'rotate(180deg)' : 'none',
       toggle: () => {
         const nextSeen = seen ? seenList : seenList.concat([i]);
-        if (nextSeen.length === DD.length && seenList.length < DD.length) ix('ix_dd_complete', opts);
+        if (nextSeen.length === DD_.length && seenList.length < DD_.length) ix('ix_dd_complete', opts);
         set({ ddOpen: st.ddOpen === i ? -1 : i, ddSeen: nextSeen });
       },
     };
@@ -261,7 +261,8 @@ export function sectionsVals(st, set, island, opts) {
   const fitSel = st.fitSel || [];
   const fit = FIT_.map((f, i) => {
     const on = fitSel.indexOf(i) !== -1;
-    return { t: f[0], on, pressed: String(on), border: on ? '#F4F6FC' : '#26304D', bg: on ? '#1C2440' : '#141A2E', boxBorder: on ? '#F4F6FC' : '#3A4568', boxBg: on ? '#F4F6FC' : 'transparent', toggle: () => set({ fitSel: on ? fitSel.filter((x) => x !== i) : fitSel.concat([i]) }) };
+    const onC = D.fitX ? '#F87171' : '#F4F6FC';
+    return { t: f[0], on, pressed: String(on), border: on ? onC : '#26304D', bg: on ? (D.fitX ? 'rgba(248, 113, 113, 0.08)' : '#1C2440') : '#141A2E', boxBorder: on ? onC : '#3A4568', boxBg: on ? onC : 'transparent', toggle: () => set({ fitSel: on ? fitSel.filter((x) => x !== i) : fitSel.concat([i]) }) };
   });
   const fitReasons = FIT_.filter((f, i) => fitSel.indexOf(i) !== -1).map((f) => ({ t: f[1] }));
 
@@ -283,11 +284,11 @@ export function sectionsVals(st, set, island, opts) {
     brand: ct[1] + ' ' + tr[1] + ' Pros',
     siteHead: '24/7 ' + tr[1] + ' in ' + ct[1],
     vIdle: sIdx < 0, v0: sIdx === 0, v1: sIdx === 1, v2: sIdx === 2, v3: sIdx === 3,
-    stageHead: sIdx < 0 ? 'הנכס שלך · לפני הבנייה' : 'שלב ' + (sIdx + 1) + ' מתוך 4 · ' + STAGES[sIdx].title,
+    stageHead: sIdx < 0 ? 'הנכס שלך · לפני הבנייה' : 'שלב ' + (sIdx + 1) + ' מתוך 4 · ' + STAGES_[sIdx].title,
     hasChip: sIdx >= 0,
-    stageChip: sIdx >= 0 ? STAGES[sIdx].chip : '',
-    stageChipBg: (sIdx >= 0 && STAGES[sIdx].team) ? B1 : '#2E3A63',
-    stageCaption: sIdx < 0 ? 'הנכס עובר ארבעה שלבים. תראה באיזה מהם נמצאת רוב העבודה.' : STAGES[sIdx].cap,
+    stageChip: sIdx >= 0 ? STAGES_[sIdx].chip : '',
+    stageChipBg: (sIdx >= 0 && STAGES_[sIdx].team) ? B1 : '#2E3A63',
+    stageCaption: sIdx < 0 ? 'הנכס עובר ארבעה שלבים. תראה באיזה מהם נמצאת רוב העבודה.' : STAGES_[sIdx].cap,
     stages, serp,
     query: tr[1].toLowerCase() + ' ' + ct[1].toLowerCase(),
     rankMonth: RANK_MONTHS[rs],
@@ -343,12 +344,13 @@ export function sectionsVals(st, set, island, opts) {
     tlNextLabel: tlCur < 4 ? 'השלב הבא: ' + TL[tlCur + 1].name : 'לצפייה מההתחלה',
     // 09
     dd, ddCount,
-    ddPct: Math.round((ddCount / DD.length) * 100) + '%',
-    ddColor: ddCount === DD.length ? '#4ADE80' : B2,
-    ddDone: ddCount === DD.length,
+    ddPct: Math.round((ddCount / DD_.length) * 100) + '%',
+    ddColor: ddCount === DD_.length ? '#4ADE80' : B2,
+    ddDone: ddCount === DD_.length,
+    ddTotal: String(DD_.length),
     // 10
     costEngine: COST_ENGINE.map((x) => ({ t: x })),
-    costBase: COST_BASE.map((x) => ({ t: x })),
+    costBase: COST_BASE_.map((x) => ({ t: x })),
     tiers,
     tierTotalLabel: tierIdx === 0 ? 'עלות ההקמה של אתר אחד' : 'עלות ההקמה של ' + ti.label,
     tierTotal: ils(ti.you + ti.ours),

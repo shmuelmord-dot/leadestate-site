@@ -17,7 +17,7 @@ window.LE_CONFIG = {
   VIMEO_ID: '1249332799',
   VIMEO_HASH: '',
 
-  // The explainer (9:16) on / and /info. Empty = the self-hosted file assets/video/le-explainer-720.mp4 (1:47, ends on
+  // The explainer (9:16) on / and /info. Empty = the self-hosted files assets/video/le-explainer-540.mp4 / -720-v2.mp4 (1:47, ends on
   // "משאירים לטוני"). vimeo.com/1251443746 is the older 1:55 cut that still ends with "לחצו למטה, להדרכה המלאה".
   EXPLAINER_VIMEO_ID: '',
 
@@ -26,7 +26,7 @@ window.LE_CONFIG = {
 
   // WhatsApp to Gil, international format without +, and the prefilled message.
   WHATSAPP_NUMBER: '972557278140',
-  WHATSAPP_TEXT: 'היי גיל, אני רוצה לשמוע על LeadEstate וההשקעה עצמה בנכס דיגיטלי לעסקים ״טיפשים״ (ש-AI לא יכול להחליף). אשמח לעזרה',
+  WHATSAPP_TEXT: 'היי גיל, אשמח לשמוע עוד מידע על ההשקעה בנכס דיגיטלי.', // Shmuel, 2026-12-14
 
   // GHL calendars (public widget IDs): Zoom intro call and the office meeting.
   GHL_CAL_ZOOM_ID: 'EhbwdK108zJf3cLG9QLD',
