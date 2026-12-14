@@ -6,8 +6,8 @@ const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 const CONFIG = {
   PIXEL_ID: '1091354160584773',
   WEBHOOK_URL: LOCAL ? '/__hook' : 'https://hooks.zapier.com/hooks/catch/16015214/4rx3jnz/',
-  TRAINING_URL: '/VSL/training',
-  THANKYOU_URL: '/VSL/thank-you',
+  TRAINING_URL: '/vsl/training',
+  THANKYOU_URL: '/vsl/thank-you',
   // Case studies and testimonials page on the main site (B1). Empty = the block is not rendered.
   CASES_URL: '',
   // Stage events other than form_submitted (B4). Keep false until the Zap upserts the row by lead_id:
