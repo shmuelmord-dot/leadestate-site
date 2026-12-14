@@ -9,7 +9,11 @@
 <style>body{margin:0;background:#0A0D18}</style>
 <script>
   // Unknown address: go to the home page (the site) and keep the UTM parameters and the hash.
-  location.replace('/' + location.search + location.hash);
+  // GitHub Pages is case-sensitive and the ad landing sits in /vsl (lowercase, since 2026-12-14; it was /VSL): /VSL…, /Vsl…
+  // go to the same path in lowercase, with the query and the hash. An all-lowercase /vsl… that does not exist goes home.
+  var p = location.pathname;
+  if (/^\/vsl(\/|$)/i.test(p) && p !== p.toLowerCase()) location.replace(p.toLowerCase() + location.search + location.hash);
+  else location.replace('/' + location.search + location.hash);
 </script>
 </head>
 <body></body>
