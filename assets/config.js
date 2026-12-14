@@ -3,8 +3,8 @@
 // Secrets (Zapier webhook URLs, the Meta CAPI token, the GHL API token) live in the
 // Apps Script project's Script Properties, never in this repo.
 window.LE_CONFIG = {
-  // The site's address. The domain will change later: change it here only.
-  SITE_URL: 'https://shmuelmord-dot.github.io/leadestate-site',
+  // The site's address (leadestate.co.il since 2026-12-14; DNS in Vercel, served by GitHub Pages): change it here only.
+  SITE_URL: 'https://leadestate.co.il',
 
   // Backend: the Apps Script web app (apps-script/Code.gs) deployment URL, ending in /exec.
   // Empty = nothing is sent (pages still work, for local previews).

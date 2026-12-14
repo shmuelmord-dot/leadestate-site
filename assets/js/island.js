@@ -12,6 +12,13 @@ export const t = (v) => (v == null ? '' : String(v).replace(/[&<>]/g, (c) => ({ 
 /** Attribute from a single value: false/null drop it, true writes it bare, anything else is quoted. */
 export const a = (name, v) => (v === false || v == null ? '' : v === true ? ' ' + name : ' ' + name + '="' + String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '"');
 
+/** Carry what the motion code set on an element (data-mo* attributes, --mo* style properties) into its next render. */
+function keepMotion(from, to) {
+  for (let i = 0; i < from.attributes.length; i++) { const at = from.attributes[i]; if (at.name.indexOf('data-mo') === 0 && !to.hasAttribute(at.name)) to.setAttribute(at.name, at.value); }
+  const st = from.style;
+  for (let i = 0; i < st.length; i++) { const p = st[i]; if (p.indexOf('--mo') === 0) to.style.setProperty(p, st.getPropertyValue(p)); }
+}
+
 const TYPES = ['click', 'input', 'submit', 'pointerdown', 'pointerup', 'pointerleave', 'pointercancel', 'touchend', 'contextmenu', 'keydown'];
 const NON_BUBBLING = { pointerleave: true };
 
@@ -51,6 +58,10 @@ export function mount(root, island) {
       getNodeKey: (node) => (node.getAttribute ? (node.getAttribute('data-k') || node.id) : null),
       onBeforeElUpdated: (fromEl, toEl) => {
         if (fromEl.hasAttribute && fromEl.hasAttribute('data-keep')) return false;
+        // scroll motion (assets/js/motion.js): a number that is counting is left alone until it ends, and what the
+        // scroll scenes set (data-mo* attributes, --mo* properties) survives a render
+        if (fromEl.hasAttribute && fromEl.hasAttribute('data-mo-busy')) { if (toEl.outerHTML !== fromEl.__moFinal) fromEl.__moSkipped = true; return false; }
+        if (fromEl.hasAttribute && fromEl.hasAttribute('data-mo')) keepMotion(fromEl, toEl);
         // keep what the visitor typed in uncontrolled fields
         if ((fromEl.tagName === 'INPUT' || fromEl.tagName === 'TEXTAREA') && fromEl.type !== 'checkbox' && fromEl.type !== 'range' && !toEl.hasAttribute('value')) toEl.value = fromEl.value;
         return true;

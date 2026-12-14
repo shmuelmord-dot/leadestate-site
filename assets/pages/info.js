@@ -1,5 +1,5 @@
-// Route "/info" · the full LeadEstate site for existing leads (handoff-fullsite 2026-12-09, copy.md). The team sends it
-// as a personal link, /info?lid=…. Order (Shmuel, 2026-12-13): header (chapters + contents), hero (headline only),
+// The home page "/" · the full LeadEstate site (handoff-fullsite 2026-12-09, copy.md; the home page since 2026-12-14).
+// The team sends it as a personal link, /info?lid=… (info.html: the same page, its address swapped to "/"). Order (Shmuel, 2026-12-13): header (chapters + contents), hero (headline only),
 // "ככה זה עובד" (explainer), 01 the first question, 02 the US map (#inside), 03 the full video (#vsl), 04 two iPhones
 // (#compare), 05 AI (#ai), 06 how an asset is built, 07 exclusive leads, 08 the numbers (#numbers), 09 where the money
 // goes, 10 crash test (the signed asset file), 11 timeline, 12 who we are, 13 check us, 14 who puts what + terms,
@@ -9,9 +9,10 @@
 // ViewContent info-hub, info_nav_<anchor>, info_menu_open, cta_apply (where: fab / menu / …), whatsapp_click, ix_*.
 import { mount } from '../js/island.js';
 import * as LE from '../js/le.js';
-import { view } from './views/info.view.js';
+import { view, setDesk } from './views/info.view.js';
 import { wireWhatsApp, explainerHtml, trackExplainer, playExplainerNow } from './signup.js';
 import { sectionsState, sectionsVals, sectionsDidMount, wireApplyCta, applyHref } from './sections.js';
+import { motionMount, motionFrame, motionAfterRender } from '../js/motion.js';
 
 const hasDom = typeof window !== 'undefined';
 const B1 = '#2E59F4';
@@ -285,6 +286,10 @@ function termVals(st, set) {
   return r;
 }
 
+const WIDE = '(min-width: 1024px)';
+
+let spyNow = null; // the scroll spy, once mounted
+
 export const island = {
   state: Object.assign(sectionsState(), { playing: false, vsl: false, menuOpen: false, navActive: '', fabHide: false, side: 'apt', cmpIn: false, numT: 1, numJ: 0, mapCur: MAP_START, mapView: 'leads', mapAuto: true, zoom: false, openTerm: 0, cErrors: {}, cConsent: false, cSubmitting: false, cSent: false }),
   vals: (st, set, isl) => Object.assign(sectionsVals(st, set, isl, OPTS), navVals(st, set), compareVals(st, set), numbersVals(st, set), mapVals(st, set), termVals(st, set), contactVals(st, set), {
@@ -293,16 +298,29 @@ export const island = {
     playing: !!st.playing,
     notPlaying: !st.playing,
     playExplainer: () => { LE.ev('explainer_play', { page: 'info' }); set({ playing: true }); playExplainerNow(isl); },
-    explainerHtml: st.playing ? explainerHtml() : '',
+    // st.wide: the desktop layout (1024px and up) is showing. undefined while pre-rendering: both layouts are rendered.
+    // The players exist once, in the layout on screen (their ids are read by the trackers).
+    deskOn: st.wide !== false,
+    explainerHtml: st.playing && !st.wide ? explainerHtml() : '',
+    explainerHtmlD: st.playing && st.wide ? explainerHtml() : '',
     vslPoster: !st.vsl,
     vslPlaying: !!st.vsl,
-    vslHtml: st.vsl ? vslHtml() : '',
+    vslHtml: st.vsl && !st.wide ? vslHtml() : '',
+    vslHtmlD: st.vsl && st.wide ? vslHtml() : '',
+    trainMin: '20',
     playVsl: () => set({ vsl: true }),
   }),
   view,
   didMount: (set, isl) => {
-    sectionsDidMount(set, isl);
+    // The training page's demo dashboard feed (sections.js) ticks every 2.6s, but /info does not show it. On the desktop
+    // layout (a bigger page) its ticks would re-render the whole page for nothing, so they are dropped there; the phone
+    // keeps today's behaviour.
+    const FEED = ['events', 'seq', 'calls', 'leads', 'spam', 'flash'];
+    sectionsDidMount((p) => { if (isl.state.wide && p && typeof p === 'object' && Object.keys(p).every((k) => FEED.indexOf(k) >= 0)) return; set(p); }, isl);
     wireProcessVideo();
+    // Desktop or phone layout: follows the window across 1024px.
+    if (window.matchMedia) { const mq = window.matchMedia(WIDE); const on = () => { if (mq.matches === isl.state.wide) return; const go = () => { if (mq.matches === isl.state.wide) return; set({ wide: mq.matches }); if (spyNow) spyNow(); }; if (mq.matches) loadDesk().then(go, () => {}); else go(); }; if (mq.addEventListener) mq.addEventListener('change', on); else if (mq.addListener) mq.addListener(on); }
+    motionMount(isl);
     // The chapter in view (header and contents), and how far into each chapter the reader is (the progress line under
     // the header: one segment per chapter, filled straight in the DOM, since that strip is data-keep).
     const secs = NAV_IDS.map((id) => document.getElementById(id));
@@ -310,6 +328,7 @@ export const island = {
     let raf = 0;
     const spy = () => {
       raf = 0;
+      motionFrame();
       let cur = '';
       const tops = secs.map((el) => (el ? el.getBoundingClientRect().top : Infinity));
       NAV_IDS.forEach((id, i) => { if (tops[i] <= ACTIVE_TOP) cur = id; });
@@ -319,8 +338,11 @@ export const island = {
         const p = top === Infinity ? 0 : Math.max(0, Math.min(1, (ACTIVE_TOP - top) / Math.max(1, end - top)));
         b.style.transform = 'scaleX(' + p.toFixed(4) + ')';
       });
-      if (cur !== isl.state.navActive) set({ navActive: cur });
+      // the phone header shows the chapter; on the desktop layout the top menu is marked by motion.js, so the page is
+      // only re-rendered for it while the contents sheet is open
+      if (cur !== isl.state.navActive && (!isl.state.wide || isl.state.menuOpen)) set({ navActive: cur });
     };
+    spyNow = () => { if (!raf) raf = requestAnimationFrame(spy); };
     window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(spy); }, { passive: true });
     window.addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(spy); });
     spy();
@@ -330,7 +352,16 @@ export const island = {
       const io = new IntersectionObserver((es) => {
         es.forEach((en) => (en.isIntersecting ? near.add(en.target) : near.delete(en.target)));
         const hide = near.size > 0;
-        if (hide !== isl.state.fabHide) set({ fabHide: hide });
+        if (hide === isl.state.fabHide) return;
+        if (!isl.state.wide) { set({ fabHide: hide }); return; }
+        // desktop layout (a bigger page): the button is set straight in the DOM, as the next render would write it, and
+        // the state follows, so a render costs no frame here
+        isl.state = Object.assign({}, isl.state, { fabHide: hide });
+        const fab = document.querySelector('.nv-fab');
+        const off = hide || !!isl.state.menuOpen || !!isl.state.zoom;
+        if (!fab) return;
+        fab.classList.toggle('is-off', off);
+        if (off) { fab.setAttribute('aria-hidden', 'true'); fab.setAttribute('tabindex', '-1'); } else { fab.removeAttribute('aria-hidden'); fab.removeAttribute('tabindex'); }
       });
       [document.getElementById(CLOSER[0]), document.getElementById('cta'), document.querySelector('.site-foot')].forEach((el) => { if (el) io.observe(el); });
     }
@@ -357,6 +388,8 @@ export const island = {
     }
   },
   didRender: () => {
+    if (spyNow && island.state.wide && island.state.menuOpen) spyNow(); // desktop contents sheet: mark the chapter now
+    motionAfterRender();
     trackExplainer({ page: 'info' });
     const f = document.getElementById('vsl-player');
     if (f && !f.__tracked) { f.__tracked = true; LE.trackVimeo(f, 'vsl-info'); }
@@ -387,8 +420,17 @@ function infoViewed() {
   LE.beacon('stage', { stage: 'info_viewed', lead_id: lid, at: new Date().toISOString(), page: location.href, utm_campaign: u.utm_campaign || '', utm_content: u.utm_content || '' });
 }
 
+// The desktop view code (info-desk.view.js) is loaded only on a wide screen, before the first render there (a phone never
+// downloads it). The build pre-renders both layouts. If it fails to load, the page mounts in the phone layout.
+let deskReady = null, deskOk = false;
+function loadDesk() { if (!deskReady) deskReady = import('./views/info-desk.view.js').then((m) => { setDesk(m.desk); deskOk = true; }, (e) => { deskReady = null; throw e; }); return deskReady; }
+if (!hasDom || (window.matchMedia && window.matchMedia(WIDE).matches)) await loadDesk().catch(() => {});
+
 if (hasDom) {
   const root = document.getElementById('app');
+  island.state.wide = deskOk && !!(window.matchMedia && window.matchMedia(WIDE).matches);
+  // desktop only: chapter 13 starts on its first question (answer shown, ticked), so its answer panel is never empty
+  if (island.state.wide && island.state.ddOpen === -1) { island.state.ddOpen = 0; island.state.ddSeen = [0]; }
   mount(root, island);
   wireWhatsApp(root, () => 'whatsapp-info-page', 'info');
   wireApplyCta(root, 'info');
