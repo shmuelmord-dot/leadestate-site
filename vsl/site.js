@@ -4,7 +4,7 @@
 const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 
 const CONFIG = {
-  PIXEL_ID: '1091354160584773',
+  PIXEL_ID: '1658216968840159',
   WEBHOOK_URL: LOCAL ? '/__hook' : 'https://hooks.zapier.com/hooks/catch/16015214/4rx3jnz/',
   TRAINING_URL: '/vsl/training',
   THANKYOU_URL: '/vsl/thank-you',
