@@ -1,9 +1,10 @@
 // The home page "/" · the full LeadEstate site (handoff-fullsite 2026-12-09, copy.md; the home page since 2026-12-14).
 // The team sends it as a personal link, /info?lid=… (info.html: the same page, its address swapped to "/"). Order (Shmuel, 2026-12-13): header (chapters + contents), hero (headline only),
-// "איך זה עובד?" (explainer), 01 the first question, 02 the US map (#inside), 03 the full video (#vsl), 04 two iPhones
-// (#compare), 05 AI (#ai), 06 how an asset is built, 07 exclusive leads, 08 the numbers (#numbers), 09 where the money
-// goes, 10 the asset's value (×36, added 2026-12-14), 11 crash test (the signed asset file), 12 timeline, 13 who we are,
-// 14 check us, 15 who puts what + terms, 16 the long training, 17 before you continue, 18 FAQ, then the form, the closing and the footer. A floating
+// "איך זה עובד?" (explainer), 01 the first question, 02 the scan and the master dashboard (#inside), 03 the full video
+// (#vsl), 04 two iPhones (#compare), 05 AI (#ai), 06 how an asset is built, 07 exclusive leads, 08 the numbers (#numbers),
+// 09 where the money goes, 10 the asset's value (×36, added 2026-12-14), 11 timeline, 12 who we are, 13 check us, 14 who
+// puts what + terms, 15 the long training, 16 before you continue, 17 FAQ, then the form, the closing and the footer (the
+// crash test chapter was taken out, Shmuel 2026-12-21). A floating
 // "לקביעת שיחה" button replaces the hero's booking buttons.
 // Events (INTEGRATIONS §2–4): stage info_viewed (once per lead per day, never moves last_stage), view_info,
 // ViewContent info-hub, info_nav_<anchor>, info_menu_open, cta_apply (where: fab / menu / …), whatsapp_click, ix_*.
@@ -55,7 +56,7 @@ const OPTS = { page: 'info', data: { faq: FAQ, fit: FIT, tiers: TIERS, flow: FLO
 // ---- 00 · the chapters, in page order (Shmuel's order of 2026-12-13): [anchor, number, title as in the section label].
 // They drive the header (rail on wide screens, the current chapter on phones), the reading-progress line under it and
 // the table of contents. The opener ("איך זה עובד?") and the form ("השארת פרטים") frame them without a number.
-const CHAPTERS = [['s03', '01', 'השאלה הראשונה'], ['inside', '02', 'ככה זה נראה מבפנים'], ['vsl', '03', 'הסרטון המלא'], ['compare', '04', 'נכס, בלי כאב הראש'], ['ai', '05', 'ומה היופי האמיתי?'], ['s01', '06', 'איך נכס נבנה באמת'], ['s02', '07', 'לידים בלעדיים'], ['numbers', '08', 'המספרים'], ['s04', '09', 'לאן הולך הכסף'], ['value', '10', 'השבחת הנכס'], ['s05', '11', 'מבחן ריסוק'], ['s07', '12', 'ציר זמן'], ['s08', '13', 'מי אנחנו'], ['s09', '14', 'תבדוק אותנו'], ['s10', '15', 'מי שם כמה'], ['training-video', '16', 'ההדרכה המלאה'], ['s11', '17', 'לפני שממשיכים'], ['s12', '18', 'שאלות נפוצות']];
+const CHAPTERS = [['s03', '01', 'השאלה הראשונה'], ['inside', '02', 'ככה זה נראה מבפנים'], ['vsl', '03', 'הסרטון המלא'], ['compare', '04', 'נכס, בלי כאב הראש'], ['ai', '05', 'ומה היופי האמיתי?'], ['s01', '06', 'איך נכס נבנה באמת'], ['s02', '07', 'לידים בלעדיים'], ['numbers', '08', 'המספרים'], ['s04', '09', 'לאן הולך הכסף'], ['value', '10', 'השבחת הנכס'], ['s07', '11', 'ציר זמן'], ['s08', '12', 'מי אנחנו'], ['s09', '13', 'תבדוק אותנו'], ['s10', '14', 'מי שם כמה'], ['training-video', '15', 'ההדרכה המלאה'], ['s11', '16', 'לפני שממשיכים'], ['s12', '17', 'שאלות נפוצות']];
 const OPENER = ['explainer', 'איך זה עובד?'];
 const CLOSER = ['contact', 'השארת פרטים'];
 const NAV_IDS = [OPENER[0]].concat(CHAPTERS.map((c) => c[0]), [CLOSER[0]]);
@@ -293,7 +294,6 @@ export const island = {
   vals: (st, set, isl) => Object.assign(sectionsVals(st, set, isl, OPTS), navVals(st, set), compareVals(st, set), numbersVals(st, set), valueVals(st, set), termVals(st, set), contactVals(st, set), {
     applyHref: applyHref(),
     s02: S02_HTML,
-    heroProof: OUTSIDE.heroProof, // 4b
     officeLine: OUTSIDE.officeLine, // 5b
     wa: LE.whatsappUrl(),
     playing: !!st.playing,
@@ -369,7 +369,7 @@ export const island = {
     // or the footer is on screen.
     if ('IntersectionObserver' in window) {
       const near = new Set();
-      const io = new IntersectionObserver((es) => {
+      const onNear = (es) => {
         es.forEach((en) => (en.isIntersecting ? near.add(en.target) : near.delete(en.target)));
         const hide = near.size > 0;
         if (hide === isl.state.fabHide) return;
@@ -382,8 +382,13 @@ export const island = {
         if (!fab) return;
         fab.classList.toggle('is-off', off);
         if (off) { fab.setAttribute('aria-hidden', 'true'); fab.setAttribute('tabindex', '-1'); } else { fab.removeAttribute('aria-hidden'); fab.removeAttribute('tabindex'); }
-      });
-      [optB(10) ? null : document.querySelector('#inside .s2-track'), document.getElementById(CLOSER[0]), document.getElementById('cta'), document.querySelector('.site-foot')].forEach((el) => { if (el) io.observe(el); });
+      };
+      const io = new IntersectionObserver(onNear);
+      [document.getElementById(CLOSER[0]), document.getElementById('cta'), document.querySelector('.site-foot')].forEach((el) => { if (el) io.observe(el); });
+      // the scan of 02 only while it is the scene on screen (it crosses the middle of the screen), not when its top
+      // just shows under chapter 01, where the live site keeps the button
+      const track = optB(10) ? null : document.querySelector('#inside .s2-track');
+      if (track) new IntersectionObserver(onNear, { rootMargin: '-50% 0px -50% 0px' }).observe(track);
     }
     // Escape closes the contents.
     document.addEventListener('keydown', (e) => {

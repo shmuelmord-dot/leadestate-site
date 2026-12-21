@@ -51,9 +51,8 @@ const OFFICE = 'apply?type=office', ZOOM = 'apply?type=zoom';
 const hasDom = typeof document !== 'undefined';
 const OPT = hasDom ? (new URLSearchParams(location.search).get('opt') || '').toLowerCase().split(/[\s,]+/).filter(Boolean) : [];
 export const optB = (n) => OPT.indexOf(n + 'b') >= 0;
-/** The lines outside chapter 02 that questions 4 and 5 are about: today's text (A) unless ?opt=4b / 5b. */
+/** The lines outside chapter 02 that question 5 is about: today's text (A) unless ?opt=5b (question 4, the hero bullet, Shmuel settled 2026-12-21: "120+ שותפים פעילים"). */
 export const OUTSIDE = {
-  heroProof: optB(4) ? '<span dir="ltr">' + MO.partners + '</span> שותפים פעילים' : '<span dir="ltr">120+</span> נכסים בניהול',
   officeLine: optB(5) ? 'לא וובינר בזום. בוא לרעננה ותראה הכול מבפנים.' : 'לא וובינר בזום. בוא לרעננה ותראה את הדשבורדים בלייב.',
   faqLive: optB(5) ? 'כן. במשרד שלנו ברעננה, התעשייה 15, תראה הכול מבפנים.' : '',
 };
@@ -66,6 +65,16 @@ const REPORT = (() => {
 })();
 const MX = Math.max(1, Math.max.apply(null, F.leads));
 const STATES_ALL = new Set(STATE_OF).size;
+
+// The chapter's headers are the site's own (2026-12-21, Shmuel: the chapter must look like the rest of the site): on a
+// desktop the .dkv .dk-head of info-desk.css (label in a box, 52px heading whose words rise one by one, motion.js), on a
+// phone or tablet the .pg .lbl / .h2 / .sub of info.css ("02 · …", 30px), above the pinned scan as in chapter 04.
+const words = (t) => t.split(' ').map((w, i) => '<span class="wr"><span class="wi" style="--d:' + (0.08 + i * 0.045).toFixed(3) + 's">' + w + '</span></span>').join(' ');
+const LBL = 'ככה זה נראה מבפנים', H_SCAN = 'כל ליד וכל דולר, מול העיניים שלך.';
+const LBL_M = 'המאסטר דשבורד', H_M = 'שלושה שותפים פתוחים לך כאן. את כל השאר רואים בפגישה.';
+const SUB_M = 'זה המאסטר שאנחנו מנהלים בו את כל השותפים. פתחנו לך שלושה, אחד מכל שלב';
+const dkHead = (lbl, tag, h, lead) => '<div class="dkv"><div class="dk-head"><div class="dk-lbl"><span class="n">02</span><span>' + lbl + '</span></div><' + tag + ' class="dk-h2">' + words(h) + '</' + tag + '>' + (lead ? '<p class="dk-lead">' + lead + '</p>' : '') + '</div></div>';
+const pgHead = (cls, lbl, tag, h, sub) => '<div class="pg s2-mh ' + cls + '"><div class="lbl">02 · ' + lbl + '</div><' + tag + ' class="h2">' + h + '</' + tag + '>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + '</div>';
 
 function scanHtml() {
   const cap = (i, inner) => '<div class="s2-cap' + (i === 4 ? ' s2-on' : '') + '">' + inner + '</div>';
@@ -84,7 +93,7 @@ function scanHtml() {
   const rentI = F.rent_i === null ? 0 : F.rent_i / F.leads.length;
   return '<div class="s2-track"><div class="s2-stick s2-pg"><div class="s2-cs">'
     + '<div class="s2-grid"><div class="s2-side">'
-    + '<div class="s2-head"><div class="s2-lbl"><span class="s2-n">02</span><span class="s2-lt">ככה זה נראה מבפנים</span></div><h2 class="s2-h2">כל ליד וכל דולר, מול העיניים שלך.</h2></div>'
+    + '<div class="s2-head">' + dkHead(LBL, 'h2', H_SCAN) + '</div>'
     + '<div class="s2-caps">'
     + cap(0, '<span class="s2-k">01 · SCAN</span><span class="s2-num"><span data-v="n">' + MO.partners + '</span><span class="s2-of">/' + MO.partners + '</span></span><span class="s2-big">שותפים פעילים, חיים במדינת ישראל</span><p>ומרוויחים בדולרים מבעלי עסקים בארה״ב. כל נקודה היא נכס של שותף: נישה אחת בעיר אחת, והמספרים למטה מצטברים.</p>')
     + cap(1, '<span class="s2-k">02 · LOCK</span><span class="s2-big">' + ltr(F.name) + '</span><span class="s2-sub">' + esc(F.trade) + ' · ' + ltr(F.city) + '</span><p>ננעלים על נכס פעיל: בעל עסק ' + esc(F.trade) + ' מקומי מקבל ממנו לידים ופגישות כל חודש.</p>')
@@ -155,9 +164,7 @@ function masterHtml() {
   }).join('');
   const chips = SLUGS.map((k) => { const o = OPEN[k], s = st(o); return '<button class="m2-btn m2-sw" type="button" data-s="' + k + '" aria-pressed="' + (k === S02.focus) + '"><i style="background: ' + STC[s] + '"></i>' + ltr(o.city.split(',')[0]) + ' · ' + STL[s] + '</button>'; }).join('');
   return '<div class="m2-pg"><div class="m2-sec">'
-    + '<div class="m2-head"><div class="m2-lbl"><span class="m2-n">02</span><span>המאסטר דשבורד</span></div>'
-    + '<h3 class="m2-h2">שלושה שותפים פתוחים לך כאן. את כל השאר רואים בפגישה.</h3>'
-    + '<p class="m2-sub">זה המאסטר שאנחנו מנהלים בו את כל השותפים. פתחנו לך שלושה, אחד מכל שלב<span class="m2-d">: ' + STL.r + ', ' + STL.s + ' ו' + STL.p + '</span>.</p></div>'
+    + '<div class="m2-head">' + dkHead(LBL_M, 'h3', H_M, SUB_M + ': ' + STL.r + ', ' + STL.s + ' ו' + STL.p + '.') + pgHead('', LBL_M, 'h3', H_M, SUB_M + '.') + '</div>'
     + '<div class="m2-app"><div class="m2-abar"><div class="m2-abl"><div class="m2-wm"><img loading="lazy" decoding="async" src="' + MARK + '" alt="" width="28" height="28"><b>Lead<span>Estate</span></b></div><span class="m2-crumb"><b>מאסטר דשבורד</b></span></div>'
     + '<span class="m2-asof"><i></i>' + esc(S02.asOf.label) + '</span></div>'
     + '<div class="m2-body">'
@@ -186,7 +193,7 @@ function masterHtml() {
     + '<div class="m2-ch" role="img" aria-label="' + esc(chartLabel(F)) + '"><div class="m2-rl" style="left: ' + rlLeft(F) + '; opacity: ' + (F.rent_i === null ? 0 : 1) + '"><span>' + rlText(F) + '</span></div>' + barsHtml(F) + '</div>'
     + '<div class="m2-lgd"><span><i style="background: #9DB6FF"></i>לפני בעל עסק</span><span><i style="background: #2E59F4"></i>עם בעל עסק</span></div></div>'
     + '<div class="m2-lockw"><div class="m2-blur m2-im" aria-hidden="true"><picture><source media="(max-width: 1023px)" srcset="' + lockImg(S02.focus, 'mobile') + '"><img src="' + lockImg(S02.focus, 'desktop') + '" alt="" loading="lazy" decoding="async"></picture></div>'
-    + '<div class="m2-ov"><span class="m2-lic">' + LOCK(22) + '</span><b>את הלידים והנתונים של האתר הזה נפתח לך בפגישה.</b>'
+    + '<div class="m2-ov"><span class="m2-lic">' + LOCK(22) + '</span><b>את הלידים והנתונים של כלל השותפים שלנו נפתח לך בפגישה.</b>'
     + '<p>במשרד ברעננה, פנים מול פנים.</p>'
     + '<a class="m2-cta" href="' + OFFICE + '" data-cta="section02-lock-office">לקביעת פגישה במשרד</a><a class="m2-cta2" href="' + ZOOM + '" data-cta="section02-lock-zoom">או שיחת היכרות קצרה בזום</a></div></div>'
     + '</div></div>'
@@ -197,7 +204,7 @@ function masterHtml() {
 
 /** The whole chapter (info.view.js puts it in place of the old #inside). */
 export function s02Html() {
-  return '<section id="inside" class="s2-sec" data-keep aria-label="ככה זה נראה מבפנים">' + scanHtml() + masterHtml() + '</section>';
+  return '<section id="inside" class="s2-sec" data-keep aria-label="ככה זה נראה מבפנים">' + pgHead('s2-mh-scan', LBL, 'h2', H_SCAN) + scanHtml() + masterHtml() + '</section>';
 }
 
 // ---------------------------------------------------------------- the scan: one frame
