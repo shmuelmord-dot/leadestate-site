@@ -59,7 +59,7 @@ function setModes() {
 }
 
 // ---------- the elements ----------
-const REVEAL = ['.dk-trust li', '.a2-wrap>div', '.dx-b', '.b1-grid>div', '.dk-term', '.dk-faq-i', '.dk-meet-c', '.dk-next-o', '.dk-office>*',
+const REVEAL = ['.dk-trust li', '.dx-b', '.b1-grid>div', '.dk-term', '.dk-faq-i', '.dk-meet-c', '.dk-next-o', '.dk-office>*',
   '.dk-scen', '.dk-dd-q', '.dk-fit-b', '.dk-built-stats>div', '.c2-li', '.d1-grid>div', '.dk-pay>div', '.dk-loom', '.dk-next', '.dk-who-grid>div',
   '.dk-excl', '.dk-viz', '.dk-rent', '.dk-form', '.dk-after', '.dk-terms-h', '.dk-team', '.dk-crash-main', '.b1-chips', '.dk-fit-ok', '.dk-dd-panel', '.dk-tl'];
 
@@ -257,9 +257,6 @@ function scanReveals() {
       watch(el, (Math.min(sib.indexOf(el), 8) * 0.08).toFixed(2) + 's');
     });
   });
-  const map = $('.dkv .a2-map');
-  if (map && !map.__moRv) { map.__moRv = true; mark(map); onceIO.observe(map); }
-  $$('.dkv .a2-map .a2-pin').forEach((pn, i) => prop(pn, '--mo-d', (i * 0.06).toFixed(2) + 's'));
   const steps = $('.dkv .dk-steps');
   if (steps && !steps.__moRv) { steps.__moRv = true; mark(steps); onceIO.observe(steps); }
   if (steps) $$('.dk-step', steps).forEach((s, i) => prop(s, '--mo-i', String(i)));
@@ -388,9 +385,8 @@ export function motionMount(island) {
   if ('IntersectionObserver' in window) {
     reIO = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { flag(e.target, 'data-mo-in', true); reIO.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px', threshold: 0.1 });
     onceIO = new IntersectionObserver((es) => es.forEach((e) => {
-      const map = e.target.classList.contains('a2-map');
-      if (e.isIntersecting && e.intersectionRatio >= (map ? 0.3 : 0.4)) { flag(e.target, map ? 'data-mo-in' : 'data-mo-run', true); onceIO.unobserve(e.target); }
-    }), { threshold: [0.3, 0.4] });
+      if (e.isIntersecting && e.intersectionRatio >= 0.4) { flag(e.target, 'data-mo-run', true); onceIO.unobserve(e.target); }
+    }), { threshold: 0.4 });
     cuIO = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { cuIO.unobserve(e.target); countUp(e.target); } }), { threshold: 0.6 });
     // Zeroed one screen before it comes into view. Watched until it has counted: a number that is scrolled past
     // while still at 0 (a very fast scroll) counts up right away, so it never stays at 0.

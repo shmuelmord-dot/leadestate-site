@@ -34,6 +34,9 @@ const TYPES = [
 
 const hasDom = typeof window !== 'undefined';
 const urlStep = () => (hasDom && new URLSearchParams(location.search).get('step') === 'book' ? 'book' : 'q');
+// ?type=office|zoom (the site's chapter 02 buttons, 2026-12-16): the 3 questions come first as always, and step 2 opens
+// with that meeting type already chosen (the visitor can still switch).
+const urlType = () => { const k = hasDom ? new URLSearchParams(location.search).get('type') : ''; return TYPES.findIndex((x) => x.key === k); };
 const reduceMotion = () => hasDom && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
@@ -45,7 +48,7 @@ function initialState() {
     q: 0,
     answers: [-1, -1, -1],
     days: businessDays(5),
-    type: -1, // index in TYPES
+    type: urlType(), // index in TYPES (-1: not chosen yet)
     day: -1, // index in days
     time: '', // ISO start of the chosen slot
     slots: {}, // { zoom|office: { status: 'loading' | 'ready' | 'error' | 'fallback', days: { 'YYYY-MM-DD': [ISO…] }, error } }
@@ -381,6 +384,7 @@ export const island = {
 if (typeof window !== 'undefined') {
   const root = document.getElementById('app');
   mount(root, island);
+  if (island.state.type >= 0) loadSlots(TYPES[island.state.type].key); // a type from the link: its calendar is ready at step 2
   document.documentElement.classList.remove('le-wait');
   wireWhatsApp(root, () => 'whatsapp-before-booking', 'apply');
   LE.startPage('view_apply');
