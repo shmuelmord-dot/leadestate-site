@@ -85,7 +85,7 @@ function scanHtml() {
   }).join('');
   const bars = F.leads.map((v, i) => {
     const last = i === F.leads.length - 1;
-    return '<div class="s2-b s2-in' + (F.rent_i !== null && i < F.rent_i ? ' s2-pre' : '') + '"><em>' + (last ? v : '') + '</em><i style="height: ' + Math.max(2, (v / MX) * 100).toFixed(1) + '%"></i>'
+    return '<div class="s2-b s2-in' + (F.rent_i !== null && i < F.rent_i ? ' s2-pre' : '') + '"><em>' + (last ? v : '') + '</em><i style="--v: ' + Math.max(0.02, v / MX).toFixed(3) + '"></i>'
       + '<span>' + (i % 2 === 0 || last ? esc(F.months[i]) : '') + '</span></div>';
   }).join('');
   const rows = REPORT.map((r, j) => '<div class="s2-rp' + (j === 2 ? ' s2-k' : '') + (j === 3 ? ' s2-inv' : '') + '"><span>' + esc(r[0]) + '</span><b>' + r[1] + '</b></div>').join('');
@@ -143,8 +143,8 @@ function siteVals(o) {
 }
 function barsHtml(o) {
   const mx = Math.max(1, Math.max.apply(null, o.leads)), n = o.leads.length;
-  return o.leads.map((x, i) => '<div class="m2-b' + (o.rent_i === null || i < o.rent_i ? ' m2-pre' : '') + '"><em>' + (i === n - 1 ? x : '') + '</em><i style="height: '
-    + Math.max(x ? 2 : 0, (x / mx) * 100).toFixed(1) + '%"></i><span>' + (n < 10 || i % 2 === 0 || i === n - 1 ? esc(o.months[i]) : '') + '</span></div>').join('');
+  return o.leads.map((x, i) => '<div class="m2-b' + (o.rent_i === null || i < o.rent_i ? ' m2-pre' : '') + '"><em>' + (i === n - 1 ? x : '') + '</em><i style="--v: '
+    + Math.max(x ? 0.02 : 0, x / mx).toFixed(3) + '"></i><span>' + (n < 10 || i % 2 === 0 || i === n - 1 ? esc(o.months[i]) : '') + '</span></div>').join('');
 }
 const chartLabel = (o) => 'לידים לפי חודש, ' + o.months.map((m, i) => m + ': ' + o.leads[i]).join(', ');
 const rlLeft = (o) => (o.rent_i === null ? '0%' : 'calc((100% / ' + o.leads.length + ') * ' + o.rent_i + ')');
@@ -387,7 +387,7 @@ function choose(M, slug, fromChip) {
     h.className = w.className;
     h.querySelector('em').textContent = w.querySelector('em').textContent;
     h.querySelector('span').textContent = w.querySelector('span').textContent;
-    h.querySelector('i').style.height = w.querySelector('i').style.height;
+    h.querySelector('i').style.setProperty('--v', w.querySelector('i').style.getPropertyValue('--v'));
   });
   have.slice(want.length).forEach((h) => h.remove());
   rl.style.left = rlLeft(o); rl.style.opacity = o.rent_i === null ? '0' : '1';
