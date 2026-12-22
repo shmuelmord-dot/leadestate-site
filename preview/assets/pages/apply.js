@@ -47,6 +47,20 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').repl
 
 function knownLead() { const l = LE.lead(); return !!(l && l.name && l.phone); }
 
+/** The step bar of a visitor of the site: the questions and then the details, or the details first when they were left on the
+ *  home page. '' for an ad lead or a personal link: the ad funnel's own bar, with the training. */
+function siteOrder() {
+  if (!hasDom) return '';
+  if (!LE.leadId()) return 'q';
+  return (LE.lead() || {}).source === 'organic-site' ? 'd' : '';
+}
+function trackSteps(st, now) {
+  if (!st.order) return null;
+  const q = ['3 שאלות', now === 'details' || now === 'book', now === 'q'];
+  const d = ['פרטים', !st.details, now === 'details'];
+  return (st.order === 'q' ? [q, d] : [d, q]).concat([['פגישה', false, now === 'book']]);
+}
+
 function initialState() {
   return {
     step: urlStep(),
@@ -59,6 +73,7 @@ function initialState() {
     slots: {}, // { zoom|office: { status: 'loading' | 'ready' | 'error' | 'fallback', days: { 'YYYY-MM-DD': [ISO…] }, error } }
     noLead: !knownLead(),
     details: hasDom && !LE.leadId(), // the details form comes before the calendar
+    order: siteOrder(),
     dErrors: {}, dConsent: false, dErrConsent: false, dSending: false,
     errors: {},
     booking: false,
@@ -127,6 +142,7 @@ function questionVals(st, set) {
   });
   return {
     step: 'q',
+    track: trackSteps(st, 'q'),
     asking: st.q < 3,
     done: st.q >= 3,
     qTag: 'שאלה ' + (q + 1) + ' מתוך 3',
@@ -148,7 +164,7 @@ function questionVals(st, set) {
 // ---------------------------------------------------------------- step 2 · meeting
 
 const D_IDS = { First: 'd-first', Last: 'd-last', Phone: 'd-phone', Email: 'd-email' };
-const DETAILS_WAIT_MS = 6000; // the calendar opens by then even if the backend is slow (the request goes on)
+const DETAILS_WAIT_MS = 1500; // the calendar opens by then even if the backend is slow (the request goes on)
 
 function submitDetails(e) {
   if (e && e.preventDefault) e.preventDefault();
@@ -188,7 +204,7 @@ function submitDetails(e) {
 
 function detailsVals(st, set) {
   const er = st.dErrors || {};
-  const v = { step: 'details', submit: submitDetails, consent: !!st.dConsent, errConsent: !!st.dErrConsent, sending: !!st.dSending, busy: String(!!st.dSending), op: st.dSending ? '0.85' : '1', label: st.dSending ? 'שולח…' : 'המשך לבחירת מועד' };
+  const v = { step: 'details', track: trackSteps(st, 'details'), submit: submitDetails, consent: !!st.dConsent, errConsent: !!st.dErrConsent, sending: !!st.dSending, busy: String(!!st.dSending), op: st.dSending ? '0.85' : '1', label: st.dSending ? 'שולח…' : 'המשך לבחירת מועד' };
   v.toggleConsent = () => set({ dConsent: !island.state.dConsent, dErrConsent: false });
   Object.keys(D_IDS).forEach((k) => {
     v['err' + k] = !!er[k];
@@ -381,6 +397,7 @@ function bookingVals(st, set) {
   if (!typed.phone) delete typed.phone;
   return {
     step: 'book',
+    track: trackSteps(st, 'book'),
     picking: true,
     confirmed: false,
     wa: LE.whatsappUrl(),
